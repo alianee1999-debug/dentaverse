@@ -8,18 +8,29 @@ export class Viewer {
     this.container = container;
     this.onPick = onPick;
     this.anims = [];
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const mobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
+    this.mobile = mobile;
+    this.renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true, preserveDrawingBuffer: !mobile, powerPreference: mobile ? 'low-power' : 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.localClippingEnabled = true;
     container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(this.raf);
+      const n = document.createElement('div');
+      n.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#8c9ab5;font-size:.9rem';
+      n.innerHTML = '⚠️ ذاكرة الرسوميات في هذا الجهاز لم تكفِ لعرض المجسّم.<br>أغلق التبويبات الأخرى ثم أعد تحميل الصفحة.';
+      container.appendChild(n);
+    });
 
     this.scene = new THREE.Scene();
     if (background) this.scene.background = new THREE.Color(background);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
 
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
     this.camera.position.set(distance * 0.55, distance * 0.25, distance);
@@ -128,7 +139,7 @@ export class Viewer {
     return { x: (v.x * 0.5 + 0.5) * this.container.clientWidth, y: (-v.y * 0.5 + 0.5) * this.container.clientHeight, behind: v.z > 1 };
   }
 
-  snapshot() { return this.renderer.domElement.toDataURL('image/png'); }
+  snapshot() { this.renderer.render(this.scene, this.camera); return this.renderer.domElement.toDataURL('image/png'); }
 
   dispose() {
     cancelAnimationFrame(this.raf);
