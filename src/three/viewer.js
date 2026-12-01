@@ -16,6 +16,9 @@ export class Viewer {
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.localClippingEnabled = true;
+    // مهم: نثبت حجم اللوحة بحجم الإطار، وإلا تكبر بلا توقف على شاشات الهواتف عالية الدقة
+    this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none';
+    container.style.overflow = 'hidden';
     container.appendChild(this.renderer.domElement);
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
