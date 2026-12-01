@@ -21,6 +21,7 @@ export async function render(el) {
     <nav class="land-nav">
       <div class="brand" style="padding:0"><span class="logo">🦷</span><span>${CONFIG.APP_NAME}<small>${CONFIG.COLLEGE_NAME}</small></span></div>
       <div class="row">
+        <button class="btn" id="installBtn">📲 ثبّت التطبيق</button>
         <a class="btn ghost" href="#/atlas">الأطلس</a>
         ${isLogged() ? '<a class="btn primary" href="#/dashboard">لوحتي ←</a>' : '<a class="btn ghost" href="#/login">دخول</a><a class="btn primary" href="#/register">إنشاء حساب</a>'}
       </div>
@@ -50,6 +51,24 @@ export async function render(el) {
     <footer class="footer">© ${new Date().getFullYear()} ${CONFIG.APP_NAME} · ${CONFIG.COLLEGE_NAME} · للأغراض التعليمية</footer>
   </div>`;
 
+  // زر التثبيت: أندرويد/كروم/إيدج يدعمون التثبيت المباشر، وآيفون عبر زر المشاركة
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ib = el.querySelector('#installBtn');
+  if (standalone) ib.remove();
+  else ib.onclick = async () => {
+    if (window.__dvInstall) { window.__dvInstall.prompt(); await window.__dvInstall.userChoice; window.__dvInstall = null; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    alertBox(ios
+      ? 'على آيفون: افتح الموقع في Safari ← اضغط زر المشاركة ⬆️ ← "إضافة إلى الشاشة الرئيسية".'
+      : 'من قائمة المتصفح (⋮) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية". على الكمبيوتر: أيقونة التثبيت ⊕ في شريط العنوان.');
+  };
+  function alertBox(msg) {
+    const d = document.createElement('div'); d.className = 'modal-bg';
+    d.innerHTML = `<div class="card modal pad-lg" style="text-align:center"><div style="font-size:42px">📲</div><p>${msg}</p><button class="btn primary">حسناً</button></div>`;
+    d.onclick = (e) => { if (e.target === d || e.target.tagName === 'BUTTON') d.remove(); };
+    document.body.appendChild(d);
+  }
+
   const box = el.querySelector('#hero3d');
   let viewer = null;
   // نؤخر المجسّم قليلاً حتى تظهر الصفحة أولاً، ولا نسمح لفشله بتعطيلها
@@ -58,6 +77,7 @@ export async function render(el) {
       viewer = new Viewer(box, { autoRotate: true, distance: 42 });
       viewer.controls.enableZoom = false;
       viewer.controls.enabled = !viewer.mobile; // على الهاتف: لا نحجز التمرير
+      if (viewer.mobile) viewer.renderer.domElement.style.touchAction = 'pan-y';
       const spec = buildSpecimen('L6', { caries: 3, pulp: 'hyperemic' });
       viewer.set(spec);
       viewer.setClip('z', 0.05);
