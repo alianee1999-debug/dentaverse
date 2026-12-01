@@ -2,6 +2,7 @@ import { sb, configured } from './supabase.js';
 import { state, loadSession, loadProfile, isLogged, isTeacher, isAdmin, role, level } from './state.js';
 import { esc, toast, go } from './ui.js';
 import { CONFIG } from './config.js';
+import { icon } from './icons.js';
 
 // تحميل الصفحات عند الطلب (Code splitting طبيعي عبر ES modules)
 const routes = {
@@ -25,19 +26,27 @@ const routes = {
 
 const NAV = [
   { sec: 'الرئيسية' },
-  { r: 'dashboard', ic: '🏠', t: 'لوحتي', auth: true },
-  { r: 'lectures', ic: '📚', t: 'المحاضرات', auth: true },
+  { r: 'dashboard', ic: 'home', t: 'لوحتي', auth: true },
+  { r: 'lectures', ic: 'book', t: 'المحاضرات', auth: true },
   { sec: 'المختبر الافتراضي' },
-  { r: 'anatomy', ic: '🦷', t: 'التشريح ثلاثي الأبعاد', tag: '3D' },
-  { r: 'atlas', ic: '🧬', t: 'أطلس الأمراض', tag: '3D' },
-  { r: 'perio', ic: '📊', t: 'مخطط اللثة الذكي' },
+  { r: 'anatomy', ic: 'tooth', t: 'التشريح ثلاثي الأبعاد', tag: '3D' },
+  { r: 'atlas', ic: 'layers', t: 'أطلس الأمراض', tag: '3D' },
+  { r: 'perio', ic: 'chart', t: 'مخطط اللثة الذكي' },
   { sec: 'الذكاء الاصطناعي' },
-  { r: 'patient', ic: '🧑‍⚕️', t: 'المريض الافتراضي', tag: 'AI', auth: true },
-  { r: 'tutor', ic: '✨', t: 'المعلّم الذكي', tag: 'AI', auth: true },
-  { r: 'flashcards', ic: '🃏', t: 'البطاقات الذكية', auth: true },
+  { r: 'patient', ic: 'steth', t: 'المريض الافتراضي', tag: 'AI', auth: true },
+  { r: 'tutor', ic: 'sparkles', t: 'المعلّم الذكي', tag: 'AI', auth: true },
+  { r: 'flashcards', ic: 'cards', t: 'البطاقات الذكية', auth: true },
   { sec: 'الإدارة', guard: isTeacher },
-  { r: 'teacher', ic: '🎓', t: 'لوحة الأستاذ', guard: isTeacher },
-  { r: 'admin', ic: '🛡️', t: 'لوحة الأدمن', guard: isAdmin },
+  { r: 'teacher', ic: 'cap', t: 'لوحة الأستاذ', guard: isTeacher },
+  { r: 'admin', ic: 'shield', t: 'لوحة الأدمن', guard: isAdmin },
+];
+
+// الشريط السفلي على الهاتف (مثل التطبيقات الأصلية)
+const TABS = [
+  { r: 'dashboard', ic: 'home', t: 'الرئيسية', auth: true, alt: { r: '', t: 'الرئيسية' } },
+  { r: 'lectures', ic: 'book', t: 'المحاضرات', auth: true, alt: { r: 'perio', ic: 'chart', t: 'اللثة' } },
+  { r: 'anatomy', ic: 'tooth', t: 'التشريح' },
+  { r: 'atlas', ic: 'layers', t: 'الأطلس' },
 ];
 
 let cleanup = null;
@@ -54,28 +63,36 @@ function shell(active) {
   const p = state.profile;
   const navHtml = NAV.filter((n) => (!n.auth || isLogged()) && (!n.guard || n.guard())).map((n) =>
     n.sec ? `<div class="nav-sec">${n.sec}</div>` :
-    `<a href="#/${n.r}" class="${active === n.r ? 'active' : ''}"><span class="ic">${n.ic}</span>${n.t}${n.tag ? `<span class="tag">${n.tag}</span>` : ''}</a>`
+    `<a href="#/${n.r}" class="${active === n.r ? 'active' : ''}"><span class="ic">${icon(n.ic, 19)}</span>${n.t}${n.tag ? `<span class="tag">${n.tag}</span>` : ''}</a>`
   ).join('');
   const lv = level(p?.xp || 0);
   const roleName = { student: 'طالب', teacher: 'أستاذ', admin: 'أدمن' }[role()] || 'زائر';
   return `
   <div class="shell">
     <aside class="side" id="side">
-      <a class="brand" href="#/"><span class="logo">🦷</span><span>${CONFIG.APP_NAME}<small>${esc(CONFIG.COLLEGE_NAME)}</small></span></a>
+      <a class="brand" href="#/"><img class="logo-img" src="/icon-192.png" alt=""/><span>${CONFIG.APP_NAME}<small>${esc(CONFIG.COLLEGE_NAME)}</small></span></a>
       <nav class="nav">${navHtml}</nav>
       <div class="side-foot">
         ${isLogged() && p ? `
           <div class="me"><div class="avatar">${esc((p.full_name || '?').trim()[0] || '?')}</div>
             <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.full_name)}</div>
             <div class="small muted">${roleName}${p.stage ? ` · المرحلة ${p.stage}` : ''} · Lv ${lv.lvl}</div></div></div>
-          <button class="btn ghost sm" style="width:100%" id="logout">تسجيل الخروج</button>`
-        : `<a class="btn primary" style="width:100%" href="#/login">تسجيل الدخول</a>`}
+          <button class="btn ghost sm" style="width:100%" id="logout">${icon('logout', 16)} تسجيل الخروج</button>`
+        : `<a class="btn primary" style="width:100%" href="#/login">${icon('login', 16)} تسجيل الدخول</a>`}
       </div>
     </aside>
     <div style="min-width:0">
-      <div class="topbar"><button class="btn sm" id="menuBtn">☰</button><b>🦷 ${CONFIG.APP_NAME}</b><span></span></div>
+      <header class="topbar">
+        <a class="tb-brand" href="#/"><img src="/icon-192.png" alt=""/><b>${CONFIG.APP_NAME}</b></a>
+        ${isLogged() && p ? `<a class="tb-me" href="#/dashboard"><span class="lv">Lv ${lv.lvl}</span><span class="avatar sm">${esc((p.full_name || '?').trim()[0] || '?')}</span></a>` : `<a class="btn primary sm" href="#/login">دخول</a>`}
+      </header>
       <main class="main" id="page"></main>
     </div>
+    <div class="side-scrim" id="scrim"></div>
+    <nav class="bottom-nav">
+      ${TABS.map((t) => { const x = t.auth && !isLogged() ? { ...t, ...t.alt, ic: t.alt.ic || t.ic } : t; return `<a href="#/${x.r}" class="${active === x.r ? 'on' : ''}">${icon(x.ic, 22)}<span>${x.t}</span></a>`; }).join('')}
+      <button id="menuBtn" class="${['patient', 'tutor', 'flashcards', 'perio', 'teacher', 'admin'].includes(active) && isLogged() ? 'on' : ''}">${icon('menu', 22)}<span>المزيد</span></button>
+    </nav>
   </div>`;
 }
 
@@ -120,8 +137,11 @@ function bindShell() {
     await sb?.auth.signOut(); state.session = null; state.profile = null; go('');
   });
   const side = document.getElementById('side');
-  document.getElementById('menuBtn')?.addEventListener('click', () => side.classList.toggle('open'));
-  side?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => side.classList.remove('open')));
+  const scrim = document.getElementById('scrim');
+  const close = () => { side.classList.remove('open'); scrim?.classList.remove('on'); };
+  document.getElementById('menuBtn')?.addEventListener('click', () => { side.classList.add('open'); scrim?.classList.add('on'); });
+  scrim?.addEventListener('click', close);
+  side?.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
 }
 
 async function boot() {
