@@ -11,6 +11,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  <script>
+  // يعرض أي خطأ على الشاشة بدلاً من صفحة سوداء صامتة
+  (function () {
+    function show(m) {
+      var d = document.getElementById('dv-err');
+      if (!d) {
+        d = document.createElement('div'); d.id = 'dv-err';
+        d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#3a0d14;color:#ffd5db;border:1px solid #ff5d73;border-radius:12px;padding:10px 12px;font:12px/1.5 monospace;direction:ltr;text-align:left;max-height:40vh;overflow:auto;white-space:pre-wrap';
+        (document.body || document.documentElement).appendChild(d);
+      }
+      d.textContent += m + '\n';
+    }
+    window.addEventListener('error', function (e) {
+      var t = e.target && e.target !== window ? ('Failed to load: ' + (e.target.src || e.target.href)) : ('Error: ' + e.message + (e.filename ? ' @ ' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : ''));
+      show(t);
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) { var r = e.reason; show('Promise: ' + (r && (r.message || r)) ); });
+    window.__dvErr = show;
+  })();
+  </script>
   <script type="importmap">
   {
     "imports": {
