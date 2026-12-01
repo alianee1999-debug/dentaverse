@@ -1,0 +1,12 @@
+{
+  "name": "dentaverse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DentaVerse — منصة كلية طب الأسنان: تشريح ثلاثي الأبعاد، أطلس أمراض، ذكاء اصطناعي",
+  "scripts": {
+    "dev": "npx vercel dev",
+    "start": "npx serve ."
+  },
+  "engines": { "node": ">=18" }
+}
