@@ -10,6 +10,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
+body{overflow-x:hidden}
 body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased;
   background-image:radial-gradient(1200px 600px at 90% -10%,rgba(62,224,201,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(108,140,255,.10),transparent 60%);
   background-attachment:fixed}
@@ -114,7 +115,7 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 .hero h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:700;letter-spacing:-.01em}
 .hero h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.lead{font-size:1.15rem;color:var(--muted);max-width:560px}
-.hero-3d{height:min(560px,62vh);border-radius:32px;position:relative;background:radial-gradient(circle at 50% 40%,rgba(62,224,201,.14),transparent 65%)}
+.hero-3d{height:min(560px,62vh);border-radius:32px;position:relative;overflow:hidden;min-width:0;background:radial-gradient(circle at 50% 40%,rgba(62,224,201,.14),transparent 65%)}
 .hero-3d .hint{position:absolute;bottom:14px;inset-inline:0;text-align:center;color:var(--dim);font-size:.8rem}
 .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(17,26,44,.7);color:var(--muted);font-size:.85rem;margin-bottom:18px}
 .pill b{color:var(--accent)}
