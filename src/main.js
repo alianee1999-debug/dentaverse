@@ -1,0 +1,140 @@
+import { sb, configured } from './supabase.js';
+import { state, loadSession, loadProfile, isLogged, isTeacher, isAdmin, role, level } from './state.js';
+import { esc, toast, go } from './ui.js';
+import { CONFIG } from './config.js';
+
+// تحميل الصفحات عند الطلب (Code splitting طبيعي عبر ES modules)
+const routes = {
+  '':          { load: () => import('./pages/landing.js'), bare: true },
+  login:       { load: () => import('./pages/auth.js'), bare: true, mode: 'login' },
+  register:    { load: () => import('./pages/auth.js'), bare: true, mode: 'register' },
+  dashboard:   { load: () => import('./pages/dashboard.js'), auth: true },
+  lectures:    { load: () => import('./pages/lectures.js'), auth: true },
+  lecture:     { load: () => import('./pages/lecture.js'), auth: true },
+  quiz:        { load: () => import('./pages/quiz.js'), auth: true },
+  teacher:     { load: () => import('./pages/teacher.js'), auth: true, guard: isTeacher },
+  admin:       { load: () => import('./pages/admin.js'), auth: true, guard: isAdmin },
+  anatomy:     { load: () => import('./pages/anatomy.js') },
+  atlas:       { load: () => import('./pages/atlas.js') },
+  disease:     { load: () => import('./pages/disease.js') },
+  perio:       { load: () => import('./pages/perio.js') },
+  patient:     { load: () => import('./pages/patient.js'), auth: true },
+  tutor:       { load: () => import('./pages/tutor.js'), auth: true },
+  flashcards:  { load: () => import('./pages/flashcards.js'), auth: true },
+};
+
+const NAV = [
+  { sec: 'الرئيسية' },
+  { r: 'dashboard', ic: '🏠', t: 'لوحتي', auth: true },
+  { r: 'lectures', ic: '📚', t: 'المحاضرات', auth: true },
+  { sec: 'المختبر الافتراضي' },
+  { r: 'anatomy', ic: '🦷', t: 'التشريح ثلاثي الأبعاد', tag: '3D' },
+  { r: 'atlas', ic: '🧬', t: 'أطلس الأمراض', tag: '3D' },
+  { r: 'perio', ic: '📊', t: 'مخطط اللثة الذكي' },
+  { sec: 'الذكاء الاصطناعي' },
+  { r: 'patient', ic: '🧑‍⚕️', t: 'المريض الافتراضي', tag: 'AI', auth: true },
+  { r: 'tutor', ic: '✨', t: 'المعلّم الذكي', tag: 'AI', auth: true },
+  { r: 'flashcards', ic: '🃏', t: 'البطاقات الذكية', auth: true },
+  { sec: 'الإدارة', guard: isTeacher },
+  { r: 'teacher', ic: '🎓', t: 'لوحة الأستاذ', guard: isTeacher },
+  { r: 'admin', ic: '🛡️', t: 'لوحة الأدمن', guard: isAdmin },
+];
+
+let cleanup = null;
+const app = document.getElementById('app');
+
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, query = ''] = h.split('?');
+  const [name, ...rest] = path.split('/');
+  return { name: name || '', params: rest, query: Object.fromEntries(new URLSearchParams(query)) };
+}
+
+function shell(active) {
+  const p = state.profile;
+  const navHtml = NAV.filter((n) => (!n.auth || isLogged()) && (!n.guard || n.guard())).map((n) =>
+    n.sec ? `<div class="nav-sec">${n.sec}</div>` :
+    `<a href="#/${n.r}" class="${active === n.r ? 'active' : ''}"><span class="ic">${n.ic}</span>${n.t}${n.tag ? `<span class="tag">${n.tag}</span>` : ''}</a>`
+  ).join('');
+  const lv = level(p?.xp || 0);
+  const roleName = { student: 'طالب', teacher: 'أستاذ', admin: 'أدمن' }[role()] || 'زائر';
+  return `
+  <div class="shell">
+    <aside class="side" id="side">
+      <a class="brand" href="#/"><span class="logo">🦷</span><span>${CONFIG.APP_NAME}<small>${esc(CONFIG.COLLEGE_NAME)}</small></span></a>
+      <nav class="nav">${navHtml}</nav>
+      <div class="side-foot">
+        ${isLogged() && p ? `
+          <div class="me"><div class="avatar">${esc((p.full_name || '?').trim()[0] || '?')}</div>
+            <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.full_name)}</div>
+            <div class="small muted">${roleName}${p.stage ? ` · المرحلة ${p.stage}` : ''} · Lv ${lv.lvl}</div></div></div>
+          <button class="btn ghost sm" style="width:100%" id="logout">تسجيل الخروج</button>`
+        : `<a class="btn primary" style="width:100%" href="#/login">تسجيل الدخول</a>`}
+      </div>
+    </aside>
+    <div style="min-width:0">
+      <div class="topbar"><button class="btn sm" id="menuBtn">☰</button><b>🦷 ${CONFIG.APP_NAME}</b><span></span></div>
+      <main class="main" id="page"></main>
+    </div>
+  </div>`;
+}
+
+async function render() {
+  const { name, params, query } = parseHash();
+  const route = routes[name] || routes[''];
+  if (cleanup) { try { cleanup(); } catch (e) { console.warn(e); } cleanup = null; }
+
+  if (route.auth && !isLogged()) { sessionStorage.setItem('after_login', location.hash); return go('login'); }
+  if (route.auth && isLogged() && !state.profile) {
+    app.innerHTML = `<div class="card pad-lg" style="max-width:620px;margin:60px auto;text-align:center"><div style="font-size:48px">⚙️</div>
+      <h2>لم يُعثر على ملفك الشخصي</h2><p class="muted">تأكد من تشغيل <span class="mono">supabase/schema.sql</span> قبل إنشاء الحسابات، ثم أنشئ حساباً جديداً.</p>
+      <button class="btn" id="lo">تسجيل الخروج</button></div>`;
+    document.getElementById('lo').onclick = async () => { await sb.auth.signOut(); state.session = null; go(''); };
+    return;
+  }
+  if (route.guard && !route.guard()) { toast('ليست لديك صلاحية لهذه الصفحة', 'err'); return go(isLogged() ? 'dashboard' : ''); }
+  if (isLogged() && state.profile?.status === 'pending' && !['', 'login', 'register', 'anatomy', 'atlas', 'disease', 'perio'].includes(name)) {
+    app.innerHTML = shell(name);
+    document.getElementById('page').innerHTML = `<div class="card pad-lg" style="max-width:620px;margin:40px auto;text-align:center">
+      <div style="font-size:54px">⏳</div><h2>حسابك بانتظار موافقة الإدارة</h2>
+      <p class="muted">تم تسجيلك كأستاذ. سيتم تفعيل حسابك بعد مراجعة الأدمن. يمكنك حالياً استخدام المختبر ثلاثي الأبعاد والأطلس.</p>
+      <a class="btn primary" href="#/anatomy">افتح المختبر ثلاثي الأبعاد</a></div>`;
+    bindShell();
+    return;
+  }
+
+  let mod;
+  try { mod = await route.load(); }
+  catch (e) { console.error(e); app.innerHTML = `<div class="empty"><div class="big">⚠️</div><p>تعذر تحميل الصفحة. تحقق من اتصال الإنترنت.</p></div>`; return; }
+
+  let el;
+  if (route.bare) { app.innerHTML = '<div id="page"></div>'; el = document.getElementById('page'); }
+  else { app.innerHTML = shell(name); el = document.getElementById('page'); bindShell(); }
+  window.scrollTo(0, 0);
+  try { cleanup = (await mod.render(el, { params, query, mode: route.mode })) || null; }
+  catch (e) { console.error(e); el.innerHTML = `<div class="notice">حدث خطأ: ${esc(e.message)}</div>`; }
+}
+
+function bindShell() {
+  document.getElementById('logout')?.addEventListener('click', async () => {
+    await sb?.auth.signOut(); state.session = null; state.profile = null; go('');
+  });
+  const side = document.getElementById('side');
+  document.getElementById('menuBtn')?.addEventListener('click', () => side.classList.toggle('open'));
+  side?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => side.classList.remove('open')));
+}
+
+async function boot() {
+  if (!configured) console.warn('Supabase غير مضبوط — عدّل src/config.js');
+  await loadSession();
+  sb?.auth.onAuthStateChange(async (evt, session) => {
+    const was = !!state.session;
+    state.session = session;
+    if (session && (evt === 'SIGNED_IN' || evt === 'USER_UPDATED')) await loadProfile();
+    if (!session) state.profile = null;
+    if (was && !session) render(); // تسجيل الدخول تتولاه صفحة auth
+  });
+  window.addEventListener('hashchange', render);
+  render();
+}
+boot();
