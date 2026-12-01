@@ -1,0 +1,61 @@
+import { Viewer } from '../three/viewer.js';
+import { buildSpecimen } from '../three/tooth.js';
+import { isLogged } from '../state.js';
+import { CONFIG } from '../config.js';
+import { DISEASES } from '../data/diseases.js';
+
+const FEATURES = [
+  ['🦷', 'تشريح ثلاثي الأبعاد طبقة بطبقة', 'كل سن من الـ 32 مبنية إجرائياً بطبقاتها الحقيقية: مينا، عاج، لب، ملاط، رباط، لثة وعظم — مع مِشرط افتراضي لمقاطع عرضية حية.'],
+  ['🧬', `أطلس ${DISEASES.length}+ مرضاً بالمجسّم`, 'كل مرض لثوي وسني ولبي وتطوري يظهر على سن ثلاثية الأبعاد، مع شريط زمني يُريك تطور المرض من البداية حتى المرحلة النهائية.', true],
+  ['🧑‍⚕️', 'المريض الافتراضي (OSCE بالذكاء الاصطناعي)', 'مريض يتكلم ويشتكي بلهجته، تأخذ منه القصة، تطلب الفحوص والأشعة، تضع التشخيص — ثم يقيّمك ممتحن ذكي بالدرجات.', true],
+  ['📊', 'مخطط اللثة الذكي', 'أدخل قياسات السبر لست نقاط حول كل سن، ويحسب التطبيق المرحلة والدرجة وفق تصنيف 2017 فوراً مع خريطة حرارية.', true],
+  ['✨', 'معلّم ذكي يرى الصور', 'ارفع صورة شعاعية أو سريرية واسأل — يشرح الموجودات والتشخيص التفريقي بالعربية مع المصطلحات.'],
+  ['📚', 'محاضرات تتحول لاختبارات', 'الأستاذ يرفع المحاضرة، والذكاء الاصطناعي يولّد منها اختباراً وبطاقات مراجعة وملخصاً للطلبة بنقرة.'],
+  ['🃏', 'بطاقات بالتكرار المتباعد', 'خوارزمية SM-2 تجدول المراجعة في اللحظة التي توشك فيها على النسيان.'],
+  ['🏆', 'نقاط ومستويات ولوحة صدارة', 'كل حالة تحلها وكل اختبار تنجزه يرفع مستواك من "طالب مبتدئ" حتى "أسطورة DentaVerse".'],
+];
+
+export async function render(el) {
+  el.innerHTML = `
+  <div class="land">
+    <nav class="land-nav">
+      <div class="brand" style="padding:0"><span class="logo">🦷</span><span>${CONFIG.APP_NAME}<small>${CONFIG.COLLEGE_NAME}</small></span></div>
+      <div class="row">
+        <a class="btn ghost" href="#/atlas">الأطلس</a>
+        ${isLogged() ? '<a class="btn primary" href="#/dashboard">لوحتي ←</a>' : '<a class="btn ghost" href="#/login">دخول</a><a class="btn primary" href="#/register">إنشاء حساب</a>'}
+      </div>
+    </nav>
+    <section class="hero">
+      <div>
+        <div class="pill">✨ <b>جديد</b> مريض افتراضي يتكلم + أطلس أمراض ثلاثي الأبعاد</div>
+        <h1>كلية طب الأسنان<br/><span class="grad">في عالم ثلاثي الأبعاد</span></h1>
+        <p class="lead">منصة تعليمية متكاملة للطلبة والأساتذة: محاضرات، تشريح تفاعلي، أطلس لكل أمراض الأسنان واللثة، وذكاء اصطناعي يدرّبك كما لو كنت في العيادة.</p>
+        <div class="row" style="margin-top:24px">
+          <a class="btn primary lg" href="#/${isLogged() ? 'dashboard' : 'register'}">ابدأ الآن مجاناً</a>
+          <a class="btn lg" href="#/anatomy">🦷 جرّب المختبر ثلاثي الأبعاد</a>
+        </div>
+        <div class="row muted small" style="margin-top:26px;gap:22px">
+          <span>🦷 32 سناً تشريحياً</span><span>🧬 ${DISEASES.length} حالة مرضية</span><span>🤖 Claude AI</span>
+        </div>
+      </div>
+      <div class="hero-3d" id="hero3d"><div class="hint">اسحب للتدوير · انقر على أي طبقة</div></div>
+    </section>
+    <section class="features">
+      <h2 style="text-align:center;font-size:1.8rem">أفكار لم تُطرق من قبل في تعليم طب الأسنان</h2>
+      <p class="muted" style="text-align:center;margin-bottom:30px">كل ميزة صُممت لتحويل المعرفة النظرية إلى مهارة سريرية</p>
+      <div class="grid auto">
+        ${FEATURES.map(([i, t, d, n]) => `<div class="card feat ${n ? 'new' : ''}"><div class="fi">${i}</div><h3>${t}</h3><p class="muted small">${d}</p></div>`).join('')}
+      </div>
+    </section>
+    <footer class="footer">© ${new Date().getFullYear()} ${CONFIG.APP_NAME} · ${CONFIG.COLLEGE_NAME} · للأغراض التعليمية</footer>
+  </div>`;
+
+  const box = el.querySelector('#hero3d');
+  const viewer = new Viewer(box, { autoRotate: true, distance: 42 });
+  viewer.controls.enableZoom = false;
+  const spec = buildSpecimen('L6', { caries: 3, pulp: 'hyperemic' });
+  viewer.set(spec);
+  viewer.setClip('z', 0.05);
+  viewer.frame(spec, 1.25);
+  return () => viewer.dispose();
+}
