@@ -51,11 +51,21 @@ export async function render(el) {
   </div>`;
 
   const box = el.querySelector('#hero3d');
-  const viewer = new Viewer(box, { autoRotate: true, distance: 42 });
-  viewer.controls.enableZoom = false;
-  const spec = buildSpecimen('L6', { caries: 3, pulp: 'hyperemic' });
-  viewer.set(spec);
-  viewer.setClip('z', 0.05);
-  viewer.frame(spec, 1.25);
-  return () => viewer.dispose();
+  let viewer = null;
+  // نؤخر المجسّم قليلاً حتى تظهر الصفحة أولاً، ولا نسمح لفشله بتعطيلها
+  const t = setTimeout(() => {
+    try {
+      viewer = new Viewer(box, { autoRotate: true, distance: 42 });
+      viewer.controls.enableZoom = false;
+      viewer.controls.enabled = !viewer.mobile; // على الهاتف: لا نحجز التمرير
+      const spec = buildSpecimen('L6', { caries: 3, pulp: 'hyperemic' });
+      viewer.set(spec);
+      viewer.setClip('z', 0.05);
+      viewer.frame(spec, 1.25);
+    } catch (e) {
+      console.error(e);
+      box.innerHTML = '<div style="display:grid;place-items:center;height:100%;font-size:120px">🦷</div>';
+    }
+  }, 300);
+  return () => { clearTimeout(t); viewer?.dispose(); };
 }
