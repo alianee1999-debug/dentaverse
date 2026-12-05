@@ -5,6 +5,7 @@ import { byId, CATEGORIES, DISEASES } from '../data/diseases.js';
 import { TEETH, PARTS } from '../data/teeth.js';
 import { esc, go } from '../ui.js';
 import { addXP, isLogged } from '../state.js';
+import { REAL_MODELS, embedHtml } from './realistic.js';
 
 export async function render(el, { params }) {
   const d = byId(params[0]);
@@ -44,6 +45,7 @@ export async function render(el, { params }) {
       </div>` : ''}
     </div>
     <div class="stack">
+      ${REAL_MODELS.some((m) => m.disease === d.id) ? `<div class="card" style="border-color:rgba(62,224,201,.4)"><div class="row between"><b>🔬 عينة حقيقية (micro-CT)</b><button class="btn sm primary" id="realBtn">اعرضها</button></div><div id="realBox"></div></div>` : ''}
       ${sec('📖 التعريف', d.def)}
       ${sec('🧫 السبب وعوامل الخطورة', d.cause)}
       ${sec('👁️ العلامات والأعراض', d.signs)}
@@ -91,6 +93,13 @@ export async function render(el, { params }) {
   tog('#clip', () => { clip = !clip; });
   tog('#xray', () => { xray = !xray; });
   el.querySelector('#stage')?.addEventListener('input', (e) => { stageI = +e.target.value; build(); });
+
+  el.querySelector('#realBtn')?.addEventListener('click', (e) => {
+    const m = REAL_MODELS.find((x) => x.disease === d.id);
+    el.querySelector('#realBox').innerHTML = '<div style="margin-top:12px">' + embedHtml(m, '48vh') + '</div>';
+    el.querySelector('#realBox iframe').addEventListener('load', () => el.querySelector('#realBox .real-loading')?.remove());
+    e.target.remove();
+  });
 
   // نقاط خبرة لأول زيارة لكل مرض
   const seen = JSON.parse(localStorage.getItem('dv_seen') || '[]');

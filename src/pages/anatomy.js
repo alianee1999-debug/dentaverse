@@ -15,6 +15,7 @@ export async function render(el, { query }) {
     <div><h1>🦷 مختبر التشريح ثلاثي الأبعاد</h1><p>دوّر، قصّ، فكّك الطبقات، وانقر على أي نسيج لتتعرف عليه.</p></div>
     <div class="row">
       <div class="seg" id="modeSeg"><button class="on" data-m="single">سن مفردة</button><button data-m="arch">الفكان (32 سناً)</button></div>
+      <a class="btn sm primary" href="#/realistic">✨ أسنان حقيقية (واقعي)</a>
       <button class="btn sm" id="shot">📸 لقطة</button>
     </div>
   </div>
