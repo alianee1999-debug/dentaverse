@@ -352,3 +352,17 @@ body{font-size:15px;letter-spacing:0}
 .real-item b{font-size:.9rem}
 .real-item small{font-size:.72rem;color:var(--dim);direction:ltr;text-align:right}
 @media (max-width:900px){.real-layout{grid-template-columns:1fr}.real-frame{height:52vh!important}}
+
+/* بطاقة المعلومات فوق المجسّم: مضغوطة على الهاتف وتُطوى بالنقر */
+.viewer .info-pop{cursor:pointer}
+.viewer .info-pop.mini{padding:8px 12px}
+.viewer .info-pop.collapsed>*:not(h4):not(:first-child){display:none}
+.viewer .info-pop.collapsed::after{content:'▾ اضغط للتوسيع';display:block;font-size:.7rem;color:var(--dim);margin-top:2px}
+@media (max-width:900px){
+  .viewer .info-pop{inset-inline:8px;bottom:8px;max-width:none;max-height:34%;overflow:auto;padding:10px 12px;font-size:.82rem;border-radius:14px;background:rgba(11,18,34,.88)}
+  .viewer .info-pop h4{font-size:.92rem;margin-bottom:2px}
+  .viewer .overlay{top:8px;inset-inline-start:8px}
+  .viewer .overlay .badge{font-size:.7rem}
+  .layout-3d{display:flex;flex-direction:column}
+  .layout-3d .viewer{order:-1;height:58vh;min-height:360px}
+}
