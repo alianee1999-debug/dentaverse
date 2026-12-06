@@ -482,7 +482,7 @@ function buildImplant(s, mats) {
 // =====================================================================
 //  عيّنة كاملة: سن + لثة + عظم + الآفة — هذا ما يُعرض في المختبر والأطلس
 // =====================================================================
-export function buildSpecimen(key = 'L6', viz = {}) {
+export function buildSpecimen(key = 'L6', viz = {}, opts = {}) {
   const mats = makeMats();
   const root = new THREE.Group();
   const anims = [];
@@ -492,7 +492,9 @@ export function buildSpecimen(key = 'L6', viz = {}) {
   let tooth;
   const spec = TEETH[key];
   const dev = viz.dev;
-  if (viz.implant) {
+  if (opts.real) {
+    tooth = opts.real;               // سن حقيقية (CBCT) محمّلة مسبقاً من realTooth.js
+  } else if (viz.implant) {
     tooth = buildImplant(spec, mats);
   } else {
     tooth = buildTooth(key, viz, { mats });
@@ -638,7 +640,7 @@ export function buildSpecimen(key = 'L6', viz = {}) {
     if (viz.pulp === 'necrotic') { pulpMat.color.set('#3b302c'); pulpMat.emissive.set('#000000'); }
     if (viz.pulp === 'enlarged') { pulpMat.color.set('#ff6f8a'); }
   }
-  if (viz.pdlWide) { mats.pdl.opacity = 0.42; mats.pdl.color.set('#56d6a8'); }
+  if (viz.pdlWide) { const pm = (tooth.userData.mats || mats).pdl; pm.opacity = 0.42; pm.color.set('#56d6a8'); }
   if (viz.recession) mats.cementum.color.set('#f2e2b6');
   if (viz.implant && viz.boneLoss) { /* الخيوط المكشوفة تظهر تلقائياً بانخفاض العظم */ }
 
