@@ -14,6 +14,7 @@ const routes = {
   lectures:    { load: () => import('./pages/lectures.js'), auth: true },
   lecture:     { load: () => import('./pages/lecture.js'), auth: true },
   quiz:        { load: () => import('./pages/quiz.js'), auth: true },
+  prof:        { load: () => import('./pages/prof.js'), auth: true },
   teacher:     { load: () => import('./pages/teacher.js'), auth: true, guard: isTeacher },
   admin:       { load: () => import('./pages/admin.js'), auth: true, guard: isAdmin },
   anatomy:     { load: () => import('./pages/anatomy.js') },

@@ -11,9 +11,11 @@ export async function loadSession() {
 
 export async function loadProfile() {
   if (!sb || !state.session) { state.profile = null; return null; }
-  const { data } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
-  state.profile = data;
-  return data;
+  // get_my_profile يعيد ملفي كاملاً (مع الموبايل)؛ وإن لم يُشغَّل تحديث قاعدة البيانات بعد نرجع للطريقة القديمة
+  let { data, error } = await sb.rpc('get_my_profile');
+  if (error) ({ data } = await sb.from('profiles').select('id,full_name,role,status,stage,department,xp,avatar_url,created_at').eq('id', state.session.user.id).maybeSingle());
+  state.profile = Array.isArray(data) ? data[0] || null : data;
+  return state.profile;
 }
 
 export const isLogged  = () => !!state.session;
