@@ -44,6 +44,25 @@ function realMaterial(part) {
     default: return new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.3, side: DS });
   }
 }
+// ملفات CBCT تحتوي المواقع فقط بلا "نواظم" للسطح، فتظهر سوداء — نحسبها مرة واحدة
+function ensureNormals(o) {
+  const g = o.geometry;
+  if (g && !g.attributes.normal) g.computeVertexNormals();
+}
+// تأطير الكاميرا بحيث يظهر الجسم كاملاً حتى على شاشة هاتف عمودية
+function fitCamera(viewer, obj, pad = 1.35) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const cam = viewer.camera, v = THREE.MathUtils.degToRad(cam.fov / 2), h = Math.atan(Math.tan(v) * cam.aspect);
+  const dist = Math.max(size.y / 2 / Math.tan(v), Math.max(size.x, size.z) / 2 / Math.tan(h)) * pad + Math.max(size.x, size.z) / 2;
+  const dir = cam.position.clone().sub(viewer.controls.target).normalize();
+  if (!isFinite(dir.x) || dir.lengthSq() < 0.5) dir.set(0.6, 0.25, 1).normalize();
+  viewer.controls.target.copy(c);
+  cam.position.copy(c).addScaledVector(dir, dist);
+  cam.near = dist / 100; cam.far = dist * 50; cam.updateProjectionMatrix();
+}
+const isPhone = () => innerWidth < 900;
+
 const keyToFdi = (k) => (k[0] === 'U' ? 10 : 40) + +k[1];
 
 const REAL_LAYERS = ['enamel', 'dentin', 'pulp', 'cementum', 'pdl'];
@@ -177,6 +196,7 @@ export async function render(el, { query }) {
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const part = LAYER_OF(o.name || o.parent?.name || '');
+        ensureNormals(o);
         o.material = realMaterial(part);
         o.userData.part = part;
       });
@@ -189,8 +209,9 @@ export async function render(el, { query }) {
       root.userData.H = box.getSize(new THREE.Vector3()).y;
       spec = root;
       viewer.set(root);
-      viewer.camera.position.set(1, 0.4, 1).normalize().multiplyScalar(root.userData.H * 2.4);
+      viewer.camera.position.set(0.6, 0.25, 1);
       viewer.controls.target.set(0, 0, 0);
+      fitCamera(viewer, root, 1.25);
       setLoading(false);
     } else {
       spec = buildSpecimen(key, {});
@@ -198,8 +219,9 @@ export async function render(el, { query }) {
       spec.rotation.y = 0.5;
       viewer.frame(spec, 1.35);
     }
-    viewer.camera.near = real ? 0.01 : 0.1; viewer.camera.far = real ? 200 : 2000; viewer.camera.updateProjectionMatrix();
-    pop.innerHTML = toothCard(key);
+    if (!real) { viewer.camera.near = 0.1; viewer.camera.far = 2000; viewer.camera.updateProjectionMatrix(); }
+    // على الهاتف لا نغطي السن ببطاقة المعلومات — تظهر عند النقر فقط
+    pop.innerHTML = isPhone() ? '<div class="info-pop mini"><span class="small">👆 انقر على أي طبقة لمعرفتها</span></div>' : toothCard(key);
     applyState(); applyClip(); applyExplode();
     viewer.anims.push(updateLabels);
   }
@@ -227,6 +249,7 @@ export async function render(el, { query }) {
         if (!o.isMesh) return;
         const n = o.name || '';
         const t = n.match(/tooth-(\d\d)/);
+        ensureNormals(o);
         if (t) { o.userData = { part: 'tooth', fdi: +t[1] }; o.material = realMaterial('enamel'); }
         else { const p = LAYER_OF(n); o.userData = { part: p || 'bone' }; o.material = realMaterial(p || 'bone'); }
         o.userData.upper = /tooth-[12]\d|gingiva-upper|maxill/.test(n);
@@ -234,17 +257,21 @@ export async function render(el, { query }) {
       });
       arch = scene;
       viewer.set(scene);
-      const box = new THREE.Box3().setFromObject(scene);
-      const c = box.getCenter(new THREE.Vector3());
-      viewer.camera.near = 0.01; viewer.camera.far = 500; viewer.camera.updateProjectionMatrix();
-      viewer.controls.target.copy(c);
-      viewer.camera.position.set(c.x, c.y + 1.5, c.z + box.getSize(new THREE.Vector3()).length() * 1.1);
+      viewer.camera.position.set(0, 0.35, 1);
+      viewer.controls.target.set(0, 0, 0);
       setLoading(false);
       const vis = () => el.querySelectorAll('#archToggles input').forEach((i) => {
         const g = i.dataset.g;
         scene.traverse((o) => { if (o.isMesh && ((g === 'teeth' && o.userData.part === 'tooth') || o.userData.part === g)) o.visible = i.checked; });
       });
       el.querySelectorAll('#archToggles input').forEach((i) => (i.onchange = vis)); vis();
+      // نؤطّر الكاميرا على الأسنان واللثة فقط
+      const fitBox = new THREE.Box3();
+      scene.updateMatrixWorld(true);
+      scene.traverse((o) => { if (o.isMesh && (o.userData.part === 'tooth' || o.userData.part === 'gingiva')) fitBox.expandByObject(o); });
+      const proxy = new THREE.Mesh(new THREE.BoxGeometry(...fitBox.getSize(new THREE.Vector3()).toArray()));
+      proxy.position.copy(fitBox.getCenter(new THREE.Vector3())); proxy.updateMatrixWorld(true);
+      fitCamera(viewer, proxy, 1.1);
       const setGap = () => { const g = +$('#gap').value * 1.4; scene.traverse((o) => { if (o.isMesh && o.userData.upper) o.position.y = o.userData.y0 + g; }); };
       $('#gap').oninput = setGap; setGap();
     } else {
