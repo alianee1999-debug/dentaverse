@@ -3,6 +3,7 @@ import { state, loadSession, loadProfile, isLogged, isTeacher, isAdmin, role, le
 import { esc, toast, go } from './ui.js';
 import { CONFIG } from './config.js';
 import { icon } from './icons.js';
+import { applyPrefs, startTranslator, openSettings, translateNow } from './prefs.js';
 
 // تحميل الصفحات عند الطلب (Code splitting طبيعي عبر ES modules)
 const routes = {
@@ -79,13 +80,15 @@ function shell(active) {
           <div class="me"><div class="avatar">${esc((p.full_name || '?').trim()[0] || '?')}</div>
             <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.full_name)}</div>
             <div class="small muted">${roleName}${p.stage ? ` · المرحلة ${p.stage}` : ''} · Lv ${lv.lvl}</div></div></div>
+          <button class="btn ghost sm" style="width:100%;margin-bottom:6px" data-settings>${icon('palette', 16)} المظهر واللغة</button>
           <button class="btn ghost sm" style="width:100%" id="logout">${icon('logout', 16)} تسجيل الخروج</button>`
-        : `<a class="btn primary" style="width:100%" href="#/login">${icon('login', 16)} تسجيل الدخول</a>`}
+        : `<button class="btn ghost sm" style="width:100%;margin-bottom:6px" data-settings>${icon('palette', 16)} المظهر واللغة</button><a class="btn primary" style="width:100%" href="#/login">${icon('login', 16)} تسجيل الدخول</a>`}
       </div>
     </aside>
     <div style="min-width:0">
       <header class="topbar">
         <a class="tb-brand" href="#/"><img src="/icon-192.png" alt=""/><b>${CONFIG.APP_NAME}</b></a>
+        <button class="icon-btn tb-set" data-settings title="المظهر واللغة">${icon('palette', 18)}</button>
         ${isLogged() && p ? `<a class="tb-me" href="#/dashboard"><span class="lv">Lv ${lv.lvl}</span><span class="avatar sm">${esc((p.full_name || '?').trim()[0] || '?')}</span></a>` : `<a class="btn primary sm" href="#/login">دخول</a>`}
       </header>
       <main class="main" id="page"></main>
@@ -130,11 +133,12 @@ async function render() {
   if (route.bare) { app.innerHTML = '<div id="page"></div>'; el = document.getElementById('page'); }
   else { app.innerHTML = shell(name); el = document.getElementById('page'); bindShell(); }
   window.scrollTo(0, 0);
-  try { cleanup = (await mod.render(el, { params, query, mode: route.mode })) || null; }
+  try { cleanup = (await mod.render(el, { params, query, mode: route.mode })) || null; translateNow(); }
   catch (e) { console.error(e); el.innerHTML = `<div class="notice">حدث خطأ: ${esc(e.message)}</div>`; }
 }
 
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-settings]')) { e.preventDefault(); openSettings(); return; }
   const p = e.target.closest('.viewer .info-pop');
   if (p && !e.target.closest('a,button')) p.classList.toggle('collapsed');
 });
@@ -152,6 +156,8 @@ function bindShell() {
 }
 
 async function boot() {
+  applyPrefs();
+  startTranslator();
   if (!configured) console.warn('Supabase غير مضبوط — عدّل src/config.js');
   await loadSession();
   sb?.auth.onAuthStateChange(async (evt, session) => {

@@ -1,4 +1,5 @@
 import { sb } from './supabase.js';
+import { lang } from './prefs.js';
 
 // استدعاء دالة الذكاء الاصطناعي على Vercel
 export async function ai(mode, { messages = [], context, caseData } = {}) {
@@ -9,7 +10,7 @@ export async function ai(mode, { messages = [], context, caseData } = {}) {
   const r = await fetch('/api/ai', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    body: JSON.stringify({ mode, messages, context, caseData }),
+    body: JSON.stringify({ mode, messages, context, caseData, lang: lang() }),
   });
   let j = {};
   try { j = await r.json(); } catch { /* ignore */ }
