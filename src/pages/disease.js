@@ -6,6 +6,7 @@ import { TEETH, PARTS } from '../data/teeth.js';
 import { esc, go } from '../ui.js';
 import { addXP, isLogged } from '../state.js';
 import { REAL_MODELS, embedHtml } from './realistic.js';
+import { loadRealTooth, supportsReal } from '../three/realTooth.js';
 
 export async function render(el, { params }) {
   const d = byId(params[0]);
@@ -14,7 +15,7 @@ export async function render(el, { params }) {
   const idx = DISEASES.indexOf(d);
   const prev = DISEASES[idx - 1], next = DISEASES[idx + 1];
   let stageI = d.stages ? Math.min(1, d.stages.length - 1) : -1;
-  let compare = false, clip = false, xray = false;
+  let compare = false, clip = false, xray = false, real = true, token = 0;
 
   el.innerHTML = `
   <div class="page-head">
@@ -32,12 +33,15 @@ export async function render(el, { params }) {
     <div>
       <div class="viewer" id="v" style="height:62vh">
         <div class="overlay">
+          <button class="chip on" id="realT">🦷 سن حقيقية CBCT</button>
           <button class="chip" id="cmp">⚖️ مقارنة بالسليم</button>
           <button class="chip" id="clip">🔪 مقطع عرضي</button>
           <button class="chip" id="xray">👻 شفافية</button>
         </div>
         <div id="pop"></div>
+        <div class="real-loading hidden" id="ld"><span class="spinner"></span><span>جارٍ تحميل السن الحقيقية…</span></div>
       </div>
+      <p class="small dim" id="mnote" style="margin:8px 2px 0"></p>
       ${d.stages ? `<div class="card" style="margin-top:12px">
         <div class="row between"><b>⏱️ خط تطور المرض</b><span class="badge acc" id="stLabel"></span></div>
         <input type="range" id="stage" min="0" max="${d.stages.length - 1}" step="1" value="${stageI}" style="margin-top:10px"/>
@@ -66,15 +70,30 @@ export async function render(el, { params }) {
     pop.innerHTML = p ? `<div class="info-pop"><h4>${p.ar} <span class="small dim mono">${p.en}</span></h4><p class="small" style="margin:0">${esc(p.d)}</p></div>` : '';
   } });
 
-  function build() {
+  const CREDIT = 'السن: نموذج CBCT حقيقي من <a href="https://github.com/romisuki/dental-scope" target="_blank" rel="noopener">Dental Scope</a> / ToothFairy3 (CC BY-NC-SA 4.0). اللثة والعظم والآفة مرسومة توضيحياً فوقها.';
+  async function build(refit) {
+    const my = ++token;
     const viz = stageI >= 0 ? d.stages[stageI].viz : d.viz;
     const key = d.tooth;
+    const useReal = real && supportsReal(viz);
+    const note = el.querySelector('#mnote');
+    let realSick = null, realHealthy = null;
+    if (useReal) {
+      el.querySelector('#ld').classList.remove('hidden');
+      try {
+        realSick = await loadRealTooth(key, viz);
+        if (compare) realHealthy = await loadRealTooth(key, {});
+      } catch (e) { console.warn(e); realSick = null; }
+      el.querySelector('#ld').classList.add('hidden');
+      if (my !== token) return null;
+    }
+    note.innerHTML = realSick ? CREDIT : (real && !supportsReal(viz) ? 'ℹ️ هذه الحالة تغيّر شكل السن نفسه (كسر، تآكل، شذوذ تطوري…) لذا تُعرض على النموذج المبسّط القابل للتشكيل.' : '');
     const root = new THREE.Group();
-    const sick = buildSpecimen(key, viz);
+    const sick = buildSpecimen(key, viz, { real: realSick });
     root.add(sick);
     root.userData.anims = [...sick.userData.anims];
     if (compare) {
-      const healthy = buildSpecimen(key, viz.implant ? { implant: true } : {});
+      const healthy = buildSpecimen(key, viz.implant ? { implant: true } : {}, { real: realHealthy });
       const w = TEETH[key].md * 2.6;
       sick.position.x = w / 2; healthy.position.x = -w / 2;
       root.add(healthy);
@@ -83,13 +102,14 @@ export async function render(el, { params }) {
     if (xray) root.traverse((o) => { if (o.isMesh && ['enamel', 'cementum', 'gingiva', 'crown'].includes(o.userData.part)) { setPartOpacity(o, o.userData.part, 0.28); } });
     viewer.setClip(clip ? 'z' : null, 0.02);
     if (stageI >= 0) el.querySelector('#stLabel').textContent = d.stages[stageI].label;
+    if (refit) viewer.frame(root, compare ? 1.05 : 1.35);
     return root;
   }
-  const first = build();
-  viewer.frame(first, compare ? 1.1 : 1.35);
+  build(true);
 
-  const tog = (id, fn) => el.querySelector(id).addEventListener('click', (e) => { fn(); e.currentTarget.classList.toggle('on'); const r = build(); if (id === '#cmp') viewer.frame(r, compare ? 1.05 : 1.35); });
-  tog('#cmp', () => { compare = !compare; });
+  const tog = (id, fn, refit) => el.querySelector(id).addEventListener('click', (e) => { fn(); e.currentTarget.classList.toggle('on'); build(refit); });
+  tog('#realT', () => { real = !real; });
+  tog('#cmp', () => { compare = !compare; }, true);
   tog('#clip', () => { clip = !clip; });
   tog('#xray', () => { xray = !xray; });
   el.querySelector('#stage')?.addEventListener('input', (e) => { stageI = +e.target.value; build(); });
@@ -105,7 +125,7 @@ export async function render(el, { params }) {
   const seen = JSON.parse(localStorage.getItem('dv_seen') || '[]');
   if (isLogged() && !seen.includes(d.id)) { seen.push(d.id); localStorage.setItem('dv_seen', JSON.stringify(seen)); addXP(2); }
 
-  return () => viewer.dispose();
+  return () => { token++; viewer.dispose(); };
 }
 
 const sec = (t, body) => `<div class="card dz-sec"><h4>${t}</h4><p style="margin:0">${esc(body)}</p></div>`;
