@@ -7,6 +7,7 @@ import { esc, go } from '../ui.js';
 import { addXP, isLogged } from '../state.js';
 import { REAL_MODELS, embedHtml } from './realistic.js';
 import { loadRealTooth, supportsReal } from '../three/realTooth.js';
+import { isEn } from '../prefs.js';
 
 export async function render(el, { params }) {
   const d = byId(params[0]);
@@ -50,13 +51,14 @@ export async function render(el, { params }) {
     </div>
     <div class="stack">
       ${REAL_MODELS.some((m) => m.disease === d.id) ? `<div class="card" style="border-color:rgba(62,224,201,.4)"><div class="row between"><b>🔬 عينة حقيقية (micro-CT)</b><button class="btn sm primary" id="realBtn">اعرضها</button></div><div id="realBox"></div></div>` : ''}
+      ${isEn() ? '<div class="notice info small no-tr">The detailed clinical text below is currently in Arabic. Tap <b>Explain it with AI</b> for a full English explanation.</div>' : ''}
       ${sec('📖 التعريف', d.def)}
       ${sec('🧫 السبب وعوامل الخطورة', d.cause)}
       ${sec('👁️ العلامات والأعراض', d.signs)}
       ${sec('🔎 التشخيص', d.dx)}
       ${sec('💉 العلاج', d.tx)}
       <div class="card"><div class="row">
-        <a class="btn primary" href="#/tutor?q=${encodeURIComponent(`اشرح لي ${d.ar} (${d.en}) بالتفصيل للامتحان: الآلية المرضية، التشخيص التفريقي، والعلاج`)}">✨ اشرحه لي بالذكاء الاصطناعي</a>
+        <a class="btn primary" href="#/tutor?q=${encodeURIComponent(isEn() ? `Explain ${d.en} in detail for my exams: pathogenesis, differential diagnosis and treatment.` : `اشرح لي ${d.ar} (${d.en}) بالتفصيل للامتحان: الآلية المرضية، التشخيص التفريقي، والعلاج`)}">✨ اشرحه لي بالذكاء الاصطناعي</a>
         <a class="btn" href="#/patient?topic=${encodeURIComponent(d.en)}">🧑‍⚕️ حالة مريض عن هذا المرض</a>
       </div></div>
       <p class="small dim">⚠️ النموذج ثلاثي الأبعاد توضيحي تعليمي مبسّط، وليس بديلاً عن الصور السريرية والشعاعية الحقيقية.</p>

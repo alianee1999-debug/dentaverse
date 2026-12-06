@@ -22,6 +22,7 @@ export async function render(el) {
     <nav class="land-nav">
       <a class="brand" href="#/" style="padding:0"><img class="logo-img" src="/icon-192.png" alt=""/><span>${CONFIG.APP_NAME}<small>${CONFIG.COLLEGE_NAME}</small></span></a>
       <div class="row nav-actions">
+        <button class="icon-btn" data-settings title="المظهر واللغة">${icon('palette', 19)}</button>
         <button class="icon-btn" id="installBtn" title="ثبّت التطبيق">${icon('download', 19)}</button>
         <a class="btn ghost hide-sm" href="#/atlas">الأطلس</a>
         ${isLogged() ? `<a class="btn primary sm" href="#/dashboard">لوحتي</a>` : `<a class="btn ghost sm hide-sm" href="#/login">دخول</a><a class="btn primary sm" href="#/register">إنشاء حساب</a>`}
