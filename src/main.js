@@ -134,6 +134,11 @@ async function render() {
   catch (e) { console.error(e); el.innerHTML = `<div class="notice">حدث خطأ: ${esc(e.message)}</div>`; }
 }
 
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('.viewer .info-pop');
+  if (p && !e.target.closest('a,button')) p.classList.toggle('collapsed');
+});
+
 function bindShell() {
   document.getElementById('logout')?.addEventListener('click', async () => {
     await sb?.auth.signOut(); state.session = null; state.profile = null; go('');
