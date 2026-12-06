@@ -22,7 +22,7 @@ export async function render(el, { params }) {
   el.innerHTML = `
   <div class="page-head">
     <div><a href="#/lectures" class="small">← المحاضرات</a><h1 style="margin-top:6px">${esc(L.title)}</h1>
-    <p>${esc(L.subject)} · المرحلة ${L.stage} · 👨‍🏫 ${esc(L.profiles?.full_name || '')} · ${fmtDate(L.created_at)}</p></div>
+    <p>${esc(L.subject)}${L.stage ? ` · المرحلة ${L.stage}` : ''} · 👨‍🏫 ${esc(L.profiles?.full_name || '')} · ${fmtDate(L.created_at)}</p></div>
     ${fileUrl ? `<a class="btn" href="${fileUrl}" target="_blank" rel="noopener">⬇️ تحميل الملف</a>` : ''}
   </div>
   <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start" id="lg">

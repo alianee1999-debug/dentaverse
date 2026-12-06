@@ -3,8 +3,25 @@ import { state } from '../state.js';
 import { ai, pdfText } from '../ai.js';
 import { esc, toast, fmtDate, loading, empty } from '../ui.js';
 import { CONFIG } from '../config.js';
+import { loadProfile } from '../state.js';
+import { avatarHtml } from './dashboard.js';
 
-const TABS = [['upload', '⬆️ نشر محاضرة'], ['mine', '📚 محاضراتي'], ['quiz', '🧪 مولّد الاختبارات'], ['results', '📈 النتائج'], ['ann', '📢 الإعلانات']];
+// قصّ الصورة مربعاً وتصغيرها قبل الرفع
+function squareImage(file, size) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), c = document.createElement('canvas');
+      c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(url); c.toBlob((b) => (b ? res(b) : rej(new Error('تعذر معالجة الصورة'))), 'image/jpeg', 0.88);
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+const KIND_OPTS = [['lecture', '📚 محاضرة'], ['summary', '📝 ملخص محاضرة'], ['schedule', '🗓️ البرنامج (جدول المحاضرات)']];
+const TABS = [['upload', '⬆️ نشر جديد'], ['mine', '📚 منشوراتي'], ['me', '👤 صورتي'], ['quiz', '🧪 مولّد الاختبارات'], ['results', '📈 النتائج'], ['ann', '📢 الإعلانات']];
 
 function typeOf(file) {
   const n = file.name.toLowerCase();
@@ -20,7 +37,7 @@ export async function render(el, { query }) {
   let tab = query.tab || 'upload';
   const uid = state.session.user.id;
   el.innerHTML = `
-  <div class="page-head"><div><h1>🎓 لوحة الأستاذ</h1><p>انشر محاضراتك، وولّد اختبارات بالذكاء الاصطناعي، وتابع أداء طلابك.</p></div></div>
+  <div class="page-head"><div><h1>🎓 لوحة الأستاذ</h1><p>انشر محاضراتك وملخصاتها والبرنامج لطلاب كليتك، وولّد اختبارات بالذكاء الاصطناعي.</p></div></div>
   <div class="seg" id="tabs" style="margin-bottom:18px;flex-wrap:wrap">${TABS.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="body"></div>`;
   const body = el.querySelector('#body');
@@ -33,6 +50,7 @@ export async function render(el, { query }) {
     body.innerHTML = loading();
     if (tab === 'upload') return upload();
     if (tab === 'mine') return mine();
+    if (tab === 'me') return me();
     if (tab === 'quiz') return quizGen();
     if (tab === 'results') return results();
     if (tab === 'ann') return announcements();
@@ -42,9 +60,11 @@ export async function render(el, { query }) {
   function upload() {
     body.innerHTML = `<form class="card pad-lg" id="f" style="max-width:820px">
       <div class="grid g2">
-        <div class="field"><label class="f">عنوان المحاضرة *</label><input class="input" name="title" required/></div>
-        <div class="field"><label class="f">المادة *</label><select name="subject">${CONFIG.SUBJECTS.map((s) => `<option ${s === state.profile.department ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-        <div class="field"><label class="f">المرحلة *</label><select name="stage">${stageOpts(3)}</select></div>
+        <div class="field" style="grid-column:1/-1"><label class="f">نوع المنشور *</label>
+          <div class="seg full" id="kindSeg">${KIND_OPTS.map(([k, t], i) => `<button type="button" data-k="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div></div>
+        <div class="field"><label class="f">العنوان *</label><input class="input" name="title" required/></div>
+        <div class="field"><label class="f">المادة</label><select name="subject"><option value="عام">— عام —</option>${CONFIG.SUBJECTS.map((s) => `<option ${s === state.profile.department ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+        <div class="field"><label class="f">المرحلة</label><select name="stage"><option value="">كل المراحل</option>${stageOpts()}</select></div>
         <div class="field"><label class="f">رابط فيديو (يوتيوب أو مباشر)</label><input class="input mono" name="video_url" placeholder="https://youtube.com/…"/></div>
       </div>
       <div class="field"><label class="f">الوصف / النقاط الرئيسية (يستخدمه الذكاء الاصطناعي أيضاً)</label><textarea name="description" class="input" rows="4"></textarea></div>
@@ -53,9 +73,11 @@ export async function render(el, { query }) {
           <div style="font-size:36px">📤</div><div id="fname" class="muted">اسحب الملف هنا أو انقر للاختيار</div>
           <input type="file" name="file" hidden accept=".pdf,.ppt,.pptx,.doc,.docx,image/*,video/*"/></label></div>
       <div class="progress hidden" id="prog" style="margin-bottom:12px"><i style="width:0"></i></div>
-      <button class="btn primary lg">🚀 نشر المحاضرة للطلبة</button>
+      <button class="btn primary lg">🚀 نشر للطلبة</button>
     </form>`;
     const f = body.querySelector('#f'), fileInput = f.querySelector('[name=file]');
+    let kind = 'lecture';
+    f.querySelectorAll('#kindSeg button').forEach((b) => (b.onclick = () => { kind = b.dataset.k; f.querySelectorAll('#kindSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
     const drop = body.querySelector('#drop');
     fileInput.onchange = () => { body.querySelector('#fname').textContent = fileInput.files[0]?.name || ''; };
     drop.ondragover = (e) => { e.preventDefault(); drop.style.borderColor = 'var(--accent)'; };
@@ -78,22 +100,49 @@ export async function render(el, { query }) {
         }
         prog.firstElementChild.style.width = '80%';
         const { error } = await sb.from('lectures').insert({
-          teacher_id: uid, title: fd.get('title'), subject: fd.get('subject'), stage: +fd.get('stage'),
+          teacher_id: uid, kind, title: fd.get('title'), subject: fd.get('subject') || 'عام', stage: fd.get('stage') ? +fd.get('stage') : null,
           description: fd.get('description'), video_url: fd.get('video_url') || null, file_path, file_type,
         });
         if (error) throw error;
         prog.firstElementChild.style.width = '100%';
-        toast('تم نشر المحاضرة ✓ — يمكنك الآن توليد اختبار لها', 'ok');
+        toast('تم النشر ✓ — ستظهر حلقة حمراء حول صورتك عند طلابك', 'ok');
         tab = 'mine'; el.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === 'mine')); show();
       } catch (err) { toast(err.message, 'err'); btn.disabled = false; prog.classList.add('hidden'); }
+    };
+  }
+
+  // ---------- صورتي ----------
+  async function me() {
+    const p = state.profile;
+    body.innerHTML = `<div class="card pad-lg" style="max-width:560px">
+      <div class="row" style="gap:16px">${avatarHtml(p, 84)}<div><h3 style="margin:0">${esc(p.full_name)}</h3><p class="small muted" style="margin:4px 0 0">تظهر صورتك في دائرة على الصفحة الرئيسية لطلاب كليتك، وتتحول إلى حلقة حمراء عندما تنشر شيئاً جديداً.</p></div></div>
+      <div class="field" style="margin-top:16px"><label class="f">صورة شخصية (مربعة يفضّل، حتى 2 ميغابايت)</label><input type="file" id="av" accept="image/*" class="input"/></div>
+      <div class="field"><label class="f">القسم / التخصص (يظهر تحت اسمك)</label><select id="dep"><option value="">—</option>${CONFIG.SUBJECTS.map((s) => `<option ${s === p.department ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <button class="btn primary" id="saveMe">حفظ</button></div>`;
+    body.querySelector('#saveMe').onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        const patch = { department: body.querySelector('#dep').value || null };
+        const file = body.querySelector('#av').files[0];
+        if (file) {
+          const blob = await squareImage(file, 400);
+          const path = `${uid}/avatar-${Date.now()}.jpg`;
+          const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+          if (error) throw error;
+          patch.avatar_url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+        }
+        const { error } = await sb.from('profiles').update(patch).eq('id', uid);
+        if (error) throw error;
+        await loadProfile(); toast('تم الحفظ ✓', 'ok'); me();
+      } catch (err) { toast(err.message, 'err'); e.target.disabled = false; }
     };
   }
 
   // ---------- محاضراتي ----------
   async function mine() {
     const list = await myLectures();
-    body.innerHTML = list.length ? `<div class="card"><table class="table"><thead><tr><th>العنوان</th><th>المادة</th><th>المرحلة</th><th>المشاهدات</th><th>التاريخ</th><th></th></tr></thead><tbody>
-      ${list.map((l) => `<tr><td><a href="#/lecture/${l.id}">${esc(l.title)}</a></td><td>${esc(l.subject)}</td><td>${l.stage}</td><td>${l.views}</td><td class="small">${fmtDate(l.created_at)}</td>
+    body.innerHTML = list.length ? `<div class="card"><table class="table"><thead><tr><th>النوع</th><th>العنوان</th><th>المرحلة</th><th>المشاهدات</th><th>التاريخ</th><th></th></tr></thead><tbody>
+      ${list.map((l) => `<tr><td>${(KIND_OPTS.find(([k]) => k === l.kind) || KIND_OPTS[0])[1]}</td><td><a href="#/lecture/${l.id}">${esc(l.title)}</a></td><td>${l.stage || 'الكل'}</td><td>${l.views}</td><td class="small">${fmtDate(l.created_at)}</td>
       <td class="row"><button class="btn sm" data-q="${l.id}">🧪 اختبار</button><button class="btn sm danger" data-del="${l.id}" data-path="${esc(l.file_path || '')}">حذف</button></td></tr>`).join('')}</tbody></table></div>`
       : `<div class="card">${empty('📭', 'لم تنشر أي محاضرة بعد.')}</div>`;
     body.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
