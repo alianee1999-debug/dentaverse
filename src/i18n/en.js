@@ -168,6 +168,29 @@ const UI = {
   'سريع ⚡': 'Fast ⚡', 'ثقيل': 'Heavy', 'افتح الفكّين': 'Open the jaws', 'انقر على أي سن': 'Tap any tooth',
   'اقرأ عن هذه الحالة في الأطلس': 'Read about this condition in the atlas',
 
+
+  // ---------- Universities / phone auth / teachers ----------
+  'الطلاب يسجلون مباشرة. الأساتذة يُدخلون الكود الذي أرسلته الإدارة.': 'Students sign up directly. Teachers enter the code sent by the admin.',
+  'سجّل الدخول برقم موبايلك وكلمة المرور.': 'Sign in with your mobile number and password.',
+  'رقم الموبايل': 'Mobile number', 'الجامعة / الكلية': 'University / college', '— اختر جامعتك —': '— choose your university —',
+  'تأكيد كلمة المرور': 'Confirm password', 'كود الأستاذ': 'Teacher code', '(للأساتذة فقط — اتركه فارغاً إن كنت طالباً)': '(teachers only — leave empty if you are a student)',
+  'نسيت كلمة المرور؟ تواصل مع إدارة التطبيق لإعادة تعيينها.': 'Forgot your password? Contact the app admin to reset it.',
+  'رقم الموبايل غير صحيح': 'Invalid mobile number', 'البريد الإلكتروني غير صحيح': 'Invalid email', 'اختر جامعتك': 'Choose your university',
+  'كلمة المرور 8 أحرف على الأقل': 'Password must be at least 8 characters', 'كلمتا المرور غير متطابقتين': 'Passwords do not match',
+  'كود الأستاذ غير صحيح أو مستخدم مسبقاً': 'Invalid or already used teacher code', 'رقم الموبايل أو كلمة المرور غير صحيحة': 'Wrong mobile number or password',
+  'هذا الرقم مسجل مسبقاً — سجّل الدخول': 'This number is already registered — sign in',
+  'أساتذة الكلية': 'College teachers', 'آخر المنشورات': 'Latest posts', 'محاضرات': 'Lectures', 'ملخصات': 'Summaries', 'البرنامج': 'Schedule',
+  'محاضرة': 'Lecture', 'ملخص': 'Summary', 'المريض الافتراضي': 'Virtual patient', 'البطاقات': 'Flashcards', 'مخطط اللثة': 'Perio chart',
+  'صدارة طلاب الكلية': 'College leaderboard', 'لا توجد منشورات بعد.': 'No posts yet.', 'لا يوجد طلاب بعد.': 'No students yet.',
+  'اختر جامعتك لتظهر لك محاضرات أساتذتها': 'Choose your university to see its teachers’ lectures', 'اختر جامعتك لعرض أساتذتها.': 'Choose your university to see its teachers.',
+  'لا يوجد أساتذة مسجلون في هذه الكلية بعد.': 'No teachers registered in this college yet.', '— اختر جامعة للعرض —': '— choose a university —',
+  'نشر جديد': 'New post', 'منشوراتي': 'My posts', 'صورتي': 'My photo', 'نوع المنشور *': 'Post type *', 'العنوان *': 'Title *', 'كل المراحل': 'All years',
+  'ملخص محاضرة': 'Lecture summary', 'البرنامج (جدول المحاضرات)': 'Schedule (timetable)', 'نشر للطلبة': 'Publish to students', 'النوع': 'Type',
+  'مولّد الأكواد': 'Code generator', 'الجامعات': 'Universities', 'المنشورات': 'Posts', 'إنشاء كود لأستاذ': 'Create a teacher code',
+  'اسم الدكتور (للتذكير)': 'Doctor’s name (reminder)', 'العدد': 'Count', 'توليد': 'Generate', 'الأكواد': 'Codes', 'غير مستخدمة': 'Unused', 'مستخدمة': 'Used',
+  'الكود': 'Code', 'للدكتور': 'For', 'الجامعة': 'University', 'بانتظار الاستخدام': 'Waiting', 'ملغى': 'Revoked', 'نسخ': 'Copy', 'واتساب': 'WhatsApp',
+  'الموبايل': 'Mobile', 'كل الجامعات': 'All universities', 'إضافة': 'Add', 'تمت الإضافة ✓': 'Added ✓', 'تم النسخ ✓': 'Copied ✓', 'الأستاذ': 'Teacher',
+  'أكواد غير مستخدمة': 'Unused codes', 'الأستاذ غير موجود.': 'Teacher not found.',
   // ---------- Common ----------
   'جارٍ تحميل DentaVerse…': 'Loading DentaVerse…', 'جارٍ التحميل': 'Loading', 'إلغاء': 'Cancel', 'إغلاق': 'Close',
   'العربية': 'العربية',
@@ -217,6 +240,8 @@ export const PATTERNS = [
   [/^(\d+) محاولة$/, (_, n) => `${n} attempts`],
   [/^المعدل (\d+)%$/, (_, n) => `Average ${n}%`],
   [/^(\d+) سنة · (.*)$/, (_, a, o) => `${a} y · ${o}`],
+  [/^(\d+) لديهم منشورات جديدة$/, (_, n) => `${n} have new posts`],
+  [/^(\d+) مستخدم$/, (_, n) => `${n} users`],
   [/^الرحى|^القاطع|^الناب|^الضاحك/, null],
 ];
 // remove no-op guard entries
