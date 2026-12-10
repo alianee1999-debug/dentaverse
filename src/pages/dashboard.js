@@ -102,7 +102,7 @@ export async function render(el) {
         <a href="#/patient" class="tool t3">${icon('steth', 22)}<span>المريض الافتراضي</span></a>
         <a href="#/tutor" class="tool t4">${icon('sparkles', 22)}<span>المعلّم الذكي</span></a>
         <a href="#/flashcards" class="tool t5">${icon('cards', 22)}<span>البطاقات <b id="due"></b></span></a>
-        <a href="#/perio" class="tool t6">${icon('chart', 22)}<span>مخطط اللثة</span></a>
+        <a href="#/qbank" class="tool t6">${icon('quiz', 22)}<span>بنك الأسئلة</span></a>
       </div>
       <div class="card" id="annCard" style="display:none"><h3>📢 إعلانات الكلية</h3><div id="ann"></div></div>
       <a class="card" href="#/disease/${dod.id}" style="display:block;color:inherit">

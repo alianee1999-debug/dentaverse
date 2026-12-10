@@ -8,6 +8,7 @@ import { addXP, isLogged } from '../state.js';
 import { REAL_MODELS, embedHtml } from './realistic.js';
 import { loadRealTooth, supportsReal } from '../three/realTooth.js';
 import { isEn } from '../prefs.js';
+import { caseCard, wireCase } from './diseaseText.js';
 
 export async function render(el, { params }) {
   const d = byId(params[0]);
@@ -61,6 +62,7 @@ export async function render(el, { params }) {
         <a class="btn primary" href="#/tutor?q=${encodeURIComponent(isEn() ? `Explain ${d.en} in detail for my exams: pathogenesis, differential diagnosis and treatment.` : `اشرح لي ${d.ar} (${d.en}) بالتفصيل للامتحان: الآلية المرضية، التشخيص التفريقي، والعلاج`)}">✨ اشرحه لي بالذكاء الاصطناعي</a>
         <a class="btn" href="#/patient?topic=${encodeURIComponent(d.en)}">🧑‍⚕️ حالة مريض عن هذا المرض</a>
       </div></div>
+      ${caseCard(d)}
       <p class="small dim">⚠️ النموذج ثلاثي الأبعاد توضيحي تعليمي مبسّط، وليس بديلاً عن الصور السريرية والشعاعية الحقيقية.</p>
     </div>
   </div>`;
@@ -108,6 +110,7 @@ export async function render(el, { params }) {
     return root;
   }
   build(true);
+  wireCase(el, d);
 
   const tog = (id, fn, refit) => el.querySelector(id).addEventListener('click', (e) => { fn(); e.currentTarget.classList.toggle('on'); build(refit); });
   tog('#realT', () => { real = !real; });
