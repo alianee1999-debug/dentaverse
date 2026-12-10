@@ -191,6 +191,8 @@ const UI = {
   'الكود': 'Code', 'للدكتور': 'For', 'الجامعة': 'University', 'بانتظار الاستخدام': 'Waiting', 'ملغى': 'Revoked', 'نسخ': 'Copy', 'واتساب': 'WhatsApp',
   'الموبايل': 'Mobile', 'كل الجامعات': 'All universities', 'إضافة': 'Add', 'تمت الإضافة ✓': 'Added ✓', 'تم النسخ ✓': 'Copied ✓', 'الأستاذ': 'Teacher',
   'أكواد غير مستخدمة': 'Unused codes', 'الأستاذ غير موجود.': 'Teacher not found.',
+  'إعلانات الكلية': 'College announcements', 'تم إيقاف حسابك': 'Your account has been suspended',
+  'تواصل مع إدارة التطبيق لمعرفة السبب أو لإعادة التفعيل.': 'Contact the app admin to learn why or to reactivate it.',
   // ---------- Common ----------
   'جارٍ تحميل DentaVerse…': 'Loading DentaVerse…', 'جارٍ التحميل': 'Loading', 'إلغاء': 'Cancel', 'إغلاق': 'Close',
   'العربية': 'العربية',
