@@ -2,6 +2,8 @@
 //  أطلس أمراض الأسنان واللثة — مع إعدادات العرض ثلاثي الأبعاد (viz)
 //  التصنيف اللثوي وفق ورشة AAP/EFP العالمية 2017
 // =====================================================================
+import { MORE, MORE_CATS } from './diseases_more.js';
+import { MORE2 } from './diseases_more2.js';
 const G = { healthy: '#e7a1a0', red: '#d64545', deep: '#b8262d', pale: '#efb7ad', fib: '#e8948e' };
 
 export const CATEGORIES = [
@@ -515,5 +517,8 @@ export const DISEASES = [
     tx: 'تنضير غير جراحي، جراحة ترميمية أو تجديدية، تعقيم سطح الغرسة (Implantoplasty)، أو إزالة الغرسة.',
     tooth: 'L6', viz: { implant: true, boneLoss: 5, gingiva: { color: G.deep, swell: 0.15 }, bleeding: true } },
 ];
+
+DISEASES.push(...MORE, ...MORE2);
+CATEGORIES.push(...MORE_CATS);
 
 export const byId = (id) => DISEASES.find((d) => d.id === id);
