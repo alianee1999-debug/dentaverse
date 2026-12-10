@@ -3,6 +3,8 @@
 //  تُحفظ في المتصفح وتُطبَّق فوراً
 // =====================================================================
 import { EN, PATTERNS } from './i18n/en.js';
+import { sb } from './supabase.js';
+import { state } from './state.js';
 
 export const ACCENTS = {
   teal:    { a: '#3ee0c9', b: '#6c8cff', ar: 'فيروزي', en: 'Teal' },
@@ -131,6 +133,10 @@ export function openSettings() {
     <div class="set-sec"><div class="set-h">${L('حجم الخط', 'Text size')}</div>
       <div class="seg full" data-k="size"><button data-v="s" style="font-size:.85em">${L('صغير', 'Small')}</button><button data-v="m">${L('متوسط', 'Medium')}</button><button data-v="l" style="font-size:1.12em">${L('كبير', 'Large')}</button></div></div>
     <p class="small dim" style="margin:6px 0 0">${L('تُحفظ اختياراتك على هذا الجهاز.', 'Your choices are saved on this device.')}</p>
+    ${state.session ? `<div class="set-sec"><div class="set-h">🔒 ${L('تغيير كلمة المرور', 'Change password')}</div>
+      <div class="row"><input class="input" type="password" id="np1" minlength="8" placeholder="${L('كلمة المرور الجديدة', 'New password')}" style="flex:1;min-width:140px" autocomplete="new-password"/>
+      <input class="input" type="password" id="np2" minlength="8" placeholder="${L('تأكيدها', 'Confirm')}" style="flex:1;min-width:120px" autocomplete="new-password"/>
+      <button class="btn" id="npSave">${L('حفظ', 'Save')}</button></div><div class="small" id="npMsg" style="margin-top:6px"></div></div>` : ''}
   </div>`;
   const mark = () => {
     const c = getPrefs();
@@ -146,6 +152,18 @@ export function openSettings() {
   });
   document.body.appendChild(bg);
   mark();
+  bg.querySelector('#npSave')?.addEventListener('click', async (e) => {
+    const a = bg.querySelector('#np1').value, b = bg.querySelector('#np2').value, msg = bg.querySelector('#npMsg');
+    const say = (t, ok) => { msg.textContent = t; msg.style.color = ok ? 'var(--ok)' : 'var(--danger)'; };
+    if (a.length < 8) return say(L('8 أحرف على الأقل', 'At least 8 characters'));
+    if (a !== b) return say(L('كلمتا المرور غير متطابقتين', 'Passwords do not match'));
+    e.target.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    e.target.disabled = false;
+    if (error) return say(error.message);
+    bg.querySelector('#np1').value = bg.querySelector('#np2').value = '';
+    say(L('✓ تم تغيير كلمة المرور', '✓ Password changed'), true);
+  });
   // الصق الترجمة على الخط المعروض في الأزرار
   fonts();
   function fonts() { Object.entries(FONTS).forEach(([k, f]) => { if (!document.getElementById('dv-font-' + k) && !document.getElementById('dv-fprev-' + k)) { const l = document.createElement('link'); l.id = 'dv-fprev-' + k; l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${f.g}&display=swap&text=${encodeURIComponent('أبجد Abc')}`; document.head.appendChild(l); } }); }

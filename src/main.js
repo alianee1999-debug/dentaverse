@@ -56,6 +56,21 @@ const TABS = [
 let cleanup = null;
 const app = document.getElementById('app');
 
+// ---- تحميل مسبق للصفحات: الانتقال يصبح فورياً ----
+const prefetched = new Set();
+function prefetch(name) {
+  const r = routes[name];
+  if (!r || prefetched.has(name)) return;
+  prefetched.add(name);
+  r.load().catch(() => prefetched.delete(name));
+}
+// عند لمس أي رابط داخلي نبدأ تحميل صفحته قبل رفع الإصبع
+['pointerdown', 'mouseover', 'touchstart'].forEach((ev) => document.addEventListener(ev, (e) => {
+  const a = e.target.closest?.('a[href^="#/"]');
+  if (a) prefetch(a.getAttribute('href').slice(2).split(/[/?]/)[0]);
+}, { passive: true, capture: true }));
+const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500));
+
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
   const [path, query = ''] = h.split('?');
@@ -102,7 +117,9 @@ function shell(active) {
   </div>`;
 }
 
+let renderId = 0;
 async function render() {
+  const my = ++renderId;   // إذا انتقل المستخدم بسرعة، نتجاهل نتائج الصفحة الأقدم
   const { name, params, query } = parseHash();
   const route = routes[name] || routes[''];
   if (cleanup) { try { cleanup(); } catch (e) { console.warn(e); } cleanup = null; }
@@ -113,6 +130,13 @@ async function render() {
       <h2>لم يُعثر على ملفك الشخصي</h2><p class="muted">تأكد من تشغيل <span class="mono">supabase/schema.sql</span> قبل إنشاء الحسابات، ثم أنشئ حساباً جديداً.</p>
       <button class="btn" id="lo">تسجيل الخروج</button></div>`;
     document.getElementById('lo').onclick = async () => { await sb.auth.signOut(); state.session = null; go(''); };
+    return;
+  }
+  if (isLogged() && state.profile?.status === 'suspended' && !['', 'login', 'register'].includes(name)) {
+    app.innerHTML = `<div class="card pad-lg" style="max-width:560px;margin:60px auto;text-align:center"><div style="font-size:48px">⛔</div>
+      <h2>تم إيقاف حسابك</h2><p class="muted">تواصل مع إدارة التطبيق لمعرفة السبب أو لإعادة التفعيل.</p>
+      <button class="btn" id="lo">تسجيل الخروج</button></div>`;
+    document.getElementById('lo').onclick = async () => { await sb.auth.signOut(); state.session = null; state.profile = null; go(''); };
     return;
   }
   if (route.guard && !route.guard()) { toast('ليست لديك صلاحية لهذه الصفحة', 'err'); return go(isLogged() ? 'dashboard' : ''); }
@@ -128,13 +152,19 @@ async function render() {
 
   let mod;
   try { mod = await route.load(); }
-  catch (e) { console.error(e); app.innerHTML = `<div class="empty"><div class="big">⚠️</div><p>تعذر تحميل الصفحة. تحقق من اتصال الإنترنت.</p></div>`; return; }
+  catch (e) { if (my !== renderId) return; console.error(e); app.innerHTML = `<div class="empty"><div class="big">⚠️</div><p>تعذر تحميل الصفحة. تحقق من اتصال الإنترنت.</p></div>`; return; }
 
+  if (my !== renderId) return;
   let el;
   if (route.bare) { app.innerHTML = '<div id="page"></div>'; el = document.getElementById('page'); }
   else { app.innerHTML = shell(name); el = document.getElementById('page'); bindShell(); }
   window.scrollTo(0, 0);
-  try { cleanup = (await mod.render(el, { params, query, mode: route.mode })) || null; translateNow(); }
+  try {
+    const c = (await mod.render(el, { params, query, mode: route.mode })) || null;
+    if (my !== renderId) { try { c?.(); } catch { /* صفحة قديمة */ } return; }
+    cleanup = c; translateNow();
+    el.classList.remove('page-in'); void el.offsetWidth; el.classList.add('page-in');
+  }
   catch (e) { console.error(e); el.innerHTML = `<div class="notice">حدث خطأ: ${esc(e.message)}</div>`; }
 }
 
@@ -169,6 +199,8 @@ async function boot() {
     if (was && !session) render(); // تسجيل الدخول تتولاه صفحة auth
   });
   window.addEventListener('hashchange', render);
-  render();
+  await render();
+  // بعد ظهور الصفحة الأولى: نحمّل الصفحات الأكثر استخداماً في الخلفية
+  idle(() => (isLogged() ? ['dashboard', 'lectures', 'lecture', 'prof', 'atlas', 'disease', 'tutor'] : ['login', 'register', 'atlas']).forEach(prefetch));
 }
 boot();
