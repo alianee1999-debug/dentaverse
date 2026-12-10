@@ -38,7 +38,7 @@ export async function render(el, { query }) {
   const uid = state.session.user.id;
   el.innerHTML = `
   <div class="page-head"><div><h1>🎓 لوحة الأستاذ</h1><p>انشر محاضراتك وملخصاتها والبرنامج لطلاب كليتك، وولّد اختبارات بالذكاء الاصطناعي.</p></div></div>
-  <div class="seg" id="tabs" style="margin-bottom:18px;flex-wrap:wrap">${TABS.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="tabs-scroll" id="tabs">${TABS.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="body"></div>`;
   const body = el.querySelector('#body');
   el.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { tab = b.dataset.t; el.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); show(); });
@@ -61,7 +61,7 @@ export async function render(el, { query }) {
     body.innerHTML = `<form class="card pad-lg" id="f" style="max-width:820px">
       <div class="grid g2">
         <div class="field" style="grid-column:1/-1"><label class="f">نوع المنشور *</label>
-          <div class="seg full" id="kindSeg">${KIND_OPTS.map(([k, t], i) => `<button type="button" data-k="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div></div>
+          <div class="kind-pick" id="kindSeg">${KIND_OPTS.map(([k, t], i) => `<button type="button" data-k="${k}" class="${i ? '' : 'on'}"><span class="kp-ic">${t.split(' ')[0]}</span><span>${t.split(' ').slice(1).join(' ').replace(/ \(.*\)/, '')}</span></button>`).join('')}</div></div>
         <div class="field"><label class="f">العنوان *</label><input class="input" name="title" required/></div>
         <div class="field"><label class="f">المادة</label><select name="subject"><option value="عام">— عام —</option>${CONFIG.SUBJECTS.map((s) => `<option ${s === state.profile.department ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
         <div class="field"><label class="f">المرحلة</label><select name="stage"><option value="">كل المراحل</option>${stageOpts()}</select></div>

@@ -38,7 +38,7 @@ export async function render(el) {
         <div class="stats">
           <div><b>32</b><span>سناً تشريحياً</span></div>
           <div><b>${DISEASES.length}</b><span>حالة مرضية</span></div>
-          <div><b>AI</b><span>Claude</span></div>
+          <div><b>AI</b><span>Gemini · Groq</span></div>
         </div>
       </div>
       <div class="hero-3d" id="hero3d">

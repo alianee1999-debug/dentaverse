@@ -14,7 +14,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 function loadGLB(url, onProgress) {
   if (!cache.has(url)) {
-    cache.set(url, new Promise((res, rej) => loader.load(url, (g) => res(g.scene), onProgress, rej)));
+    cache.set(url, new Promise((res, rej) => loader.load(url, (g) => res(g.scene), onProgress, (e) => { cache.delete(url); rej(e); })));
   }
   return cache.get(url).then((s) => s.clone(true));
 }

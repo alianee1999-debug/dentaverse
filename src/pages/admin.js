@@ -23,7 +23,7 @@ export async function render(el, { query }) {
   el.innerHTML = `
   <div class="page-head"><div><h1>🛡️ لوحة الأدمن</h1><p>تحكم كامل: أكواد الأساتذة، المستخدمون، الجامعات، والمنشورات.</p></div></div>
   <div class="grid g4" id="stats" style="margin-bottom:16px">${loading()}</div>
-  <div class="seg" id="tabs" style="margin-bottom:16px;flex-wrap:wrap">${TABS.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="tabs-scroll" id="tabs">${TABS.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="body"></div>`;
   const body = el.querySelector('#body');
   el.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.t; el.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); show(); }));
@@ -125,12 +125,21 @@ export async function render(el, { query }) {
         <td><select data-uni="${u.id}" style="padding:6px 8px;max-width:190px">${uniOpts(u.university_id, '—')}</select></td>
         <td><select data-role="${u.id}" ${u.id === me ? 'disabled' : ''} style="padding:6px 8px">${['student', 'teacher', 'admin'].map((r) => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${{ student: 'طالب', teacher: 'أستاذ', admin: 'أدمن' }[r]}</option>`).join('')}</select></td>
         <td><span class="badge ${u.status === 'active' ? 'ok' : u.status === 'pending' ? 'warn' : 'danger'}">${{ active: 'نشط', pending: 'معلق', suspended: 'موقوف' }[u.status]}</span></td>
-        <td class="row">${u.id !== me ? (u.status === 'active' ? `<button class="btn sm danger" data-sus="${u.id}">إيقاف</button>` : `<button class="btn sm" data-act="${u.id}">تفعيل</button>`) : ''}</td></tr>`).join('')}</tbody></table>
+        <td class="row"><button class="btn sm" data-pw="${u.id}" data-n="${esc(u.full_name)}" title="إعادة تعيين كلمة المرور">🔑</button>${u.id !== me ? (u.status === 'active' ? `<button class="btn sm danger" data-sus="${u.id}">إيقاف</button>` : `<button class="btn sm" data-act="${u.id}">تفعيل</button>`) : ''}</td></tr>`).join('')}</tbody></table>
         <p class="small dim">${data.length} مستخدم</p>`;
       box.querySelectorAll('[data-role]').forEach((s) => (s.onchange = () => upd(s.dataset.role, { role: s.value, status: 'active' })));
       box.querySelectorAll('[data-uni]').forEach((s) => (s.onchange = () => upd(s.dataset.uni, { university_id: s.value || null })));
       box.querySelectorAll('[data-sus]').forEach((b) => (b.onclick = () => confirm('إيقاف هذا المستخدم؟') && upd(b.dataset.sus, { status: 'suspended' })));
       box.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => upd(b.dataset.act, { status: 'active' })));
+      box.querySelectorAll('[data-pw]').forEach((b) => (b.onclick = async () => {
+        const pw = prompt(`كلمة مرور جديدة لـ ${b.dataset.n} (8 أحرف على الأقل):`);
+        if (!pw) return;
+        if (pw.length < 8) return toast('كلمة المرور 8 أحرف على الأقل', 'err');
+        const { data: s } = await sb.auth.getSession();
+        const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.session?.access_token}` }, body: JSON.stringify({ action: 'reset_password', user_id: b.dataset.pw, password: pw }) });
+        const j = await r.json().catch(() => ({}));
+        toast(r.ok ? 'تم تغيير كلمة المرور ✓ — أرسلها للمستخدم' : j.error || 'تعذر التغيير', r.ok ? 'ok' : 'err');
+      }));
     };
     async function upd(id, patch) {
       const { error } = await sb.from('profiles').update(patch).eq('id', id);
