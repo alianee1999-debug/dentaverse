@@ -22,7 +22,7 @@ const layerOf = (n) => n.startsWith('enamel') ? 'enamel' : n.startsWith('dentin'
 
 function load(fdi) {
   const url = `/models/teeth/tooth-${fdi}.glb`;
-  if (!cache.has(url)) cache.set(url, new Promise((res, rej) => loader.load(url, (g) => res(g.scene), undefined, rej)));
+  if (!cache.has(url)) cache.set(url, new Promise((res, rej) => loader.load(url, (g) => res(g.scene), undefined, (e) => { cache.delete(url); rej(e); })));
   return cache.get(url);
 }
 
