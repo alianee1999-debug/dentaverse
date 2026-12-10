@@ -13,6 +13,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DentaVerse" />
+  <!-- تحميل متوازٍ لملفات التطبيق الأساسية بدل تحميلها واحداً بعد الآخر -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://lhboetdkvuexhfullrdg.supabase.co" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
@@ -32,9 +35,13 @@
       r.style.fontSize = ({ s: 14, m: 15, l: 16.5 })[p.size || 'm'] + 'px';
     } catch (e) {}
   })();
-  // يعرض أي خطأ على الشاشة بدلاً من صفحة سوداء صامتة
+  // يعرض الأخطاء على الشاشة فقط إذا فشل التطبيق في الإقلاع (أو مع ?debug في الرابط)
+  // الأخطاء العابرة غير المؤثرة (صورة مكسورة، إضافة متصفح…) لا تُزعج المستخدم
   (function () {
+    var buf = [], debug = /[?&#]debug\b/.test(location.href);
     function show(m) {
+      if (/ResizeObserver loop/.test(m)) return;
+      if (!debug) { buf.push(m); return; }
       var d = document.getElementById('dv-err');
       if (!d) {
         d = document.createElement('div'); d.id = 'dv-err';
@@ -49,6 +56,10 @@
     }, true);
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; show('Promise: ' + (r && (r.message || r)) ); });
     window.__dvErr = show;
+    // إذا بقيت شاشة "جارٍ التحميل" بعد 8 ثوانٍ نعرض ما جُمع من أخطاء للمساعدة في التشخيص
+    setTimeout(function () {
+      if (document.querySelector('#app .boot') && buf.length) { debug = true; buf.forEach(show); }
+    }, 8000);
     // تثبيت التطبيق على الهاتف والكمبيوتر (PWA)
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__dvInstall = e; document.documentElement.classList.add('can-install'); });
     window.addEventListener('appinstalled', function () { window.__dvInstall = null; document.documentElement.classList.remove('can-install'); });
@@ -64,6 +75,17 @@
     }
   }
   </script>
+  <link rel="modulepreload" href="/src/main.js" />
+  <link rel="modulepreload" href="/src/supabase.js" />
+  <link rel="modulepreload" href="/src/state.js" />
+  <link rel="modulepreload" href="/src/ui.js" />
+  <link rel="modulepreload" href="/src/prefs.js" />
+  <link rel="modulepreload" href="/src/icons.js" />
+  <link rel="modulepreload" href="/src/config.js" />
+  <link rel="modulepreload" href="/src/i18n/en.js" />
+  <link rel="modulepreload" href="/src/data/diseases.js" />
+  <link rel="modulepreload" href="/src/data/teeth.js" />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" crossorigin />
 </head>
 <body>
   <div id="app"><div class="boot"><div class="boot-tooth">🦷</div><p>جارٍ تحميل DentaVerse…</p></div></div>

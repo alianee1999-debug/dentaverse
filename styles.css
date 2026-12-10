@@ -458,3 +458,97 @@ body{font-size:1rem;letter-spacing:0}
 .main{max-width:100vw;overflow-x:clip}
 .hero-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .hero-poster img{width:min(220px,46%);border-radius:22%;box-shadow:0 30px 80px -20px rgba(var(--acc-rgb),.55);animation:float 4s ease-in-out infinite}
+
+/* =====================================================================
+   DentaVerse UI v3 — السلاسة والتفاصيل
+   ===================================================================== */
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none;text-rendering:optimizeLegibility}
+
+/* دخول الصفحة بنعومة */
+.page-in{animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* استجابة اللمس: الضغط يُشعِر المستخدم أن الزر استجاب */
+.btn,.chip,.tool,.post,.story,.feat,.real-item,.dz-card,.lec-card,.icon-btn,.bottom-nav a,.bottom-nav button,.seg button,.kind-pick button,.tabs-scroll button{transition:transform .12s ease,background-color .18s,border-color .18s,color .18s,box-shadow .18s}
+.btn:active,.chip:active,.icon-btn:active,.seg button:active,.tabs-scroll button:active{transform:scale(.96)}
+.tool:active,.post:active,.feat:active,.dz-card:active,.lec-card:active,.real-item:active,.kind-pick button:active{transform:scale(.98)}
+.story:active .av{transform:scale(.93)}
+.av{transition:transform .15s}
+
+/* هياكل التحميل (بدل الدوّارة) */
+.sk{display:block;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.11) 37%,rgba(255,255,255,.05) 63%);background-size:400% 100%;animation:shimmer 1.3s ease infinite;height:10px}
+.sk-circle{width:62px;height:62px;border-radius:50%}
+.sk-line{height:10px}
+[data-mode=light] .sk{background:linear-gradient(90deg,#eef2f8 25%,#e2e8f2 37%,#eef2f8 63%);background-size:400% 100%}
+@keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* بطاقة الترحيب مع حلقة المستوى */
+.hello{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(var(--acc-rgb),.22),transparent 55%),radial-gradient(120% 140% at 0% 100%,rgba(var(--acc2-rgb),.18),transparent 55%),linear-gradient(180deg,rgba(20,29,49,.9),rgba(15,22,38,.9))}
+.hello h1{font-size:clamp(1.25rem,3.4vw,1.7rem);margin:2px 0 0}
+.hello-uni{color:var(--muted)}
+.hello-select{width:auto;max-width:240px;padding:7px 10px;font-size:.85rem}
+.lvl{position:relative;display:flex;align-items:center;gap:10px;flex:none}
+.lvl svg{transform:rotate(-90deg)}
+.lvl-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:6}
+.lvl-fg{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px rgba(var(--acc-rgb),.5))}
+.lvl-num{position:absolute;inset-inline-start:0;top:0;width:72px;height:72px;display:grid;place-items:center;line-height:1}
+.lvl svg{background:none!important;box-shadow:none!important;border:0!important;flex:none}
+.lvl-num{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.lvl-num b{font-size:1.4rem;line-height:1}.lvl-num span{font-size:.6rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;line-height:1}
+.lvl-cap{color:var(--muted);line-height:1.5}
+[data-mode=light] .hello{background:radial-gradient(120% 140% at 100% 0%,rgba(var(--acc-rgb),.18),transparent 55%),radial-gradient(120% 140% at 0% 100%,rgba(var(--acc2-rgb),.12),transparent 55%),#fff}
+[data-mode=light] .lvl-bg{stroke:#e6ebf3}
+
+/* دوائر الأساتذة */
+.story{width:72px}
+.story-name{font-size:.72rem;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;min-height:2.7em}
+.story:has(.ring-new) .story-name{color:var(--text);font-weight:600}
+.av>span{font-size:calc(var(--s) * .4)}
+
+/* بطاقات المنشورات: شريط لون حسب النوع */
+.post{position:relative;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 150px}
+.post::before{content:'';position:absolute;inset-block:14px;inset-inline-start:0;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.post.kind-summary::before{background:var(--accent2)}
+.post.kind-schedule::before{background:var(--warn)}
+.post h3{font-size:1.02rem;line-height:1.5}
+
+/* أدوات ملونة */
+.tool{padding:14px 6px;gap:8px;font-weight:500}
+.tool .ico{width:40px;height:40px;padding:9px;border-radius:12px;background:rgba(var(--acc-rgb),.12);box-sizing:border-box}
+.tool.t2 .ico{color:#8b7bff;background:rgba(139,123,255,.14)}
+.tool.t3 .ico{color:#fb7185;background:rgba(251,113,133,.14)}
+.tool.t4 .ico{color:#fbbf24;background:rgba(251,191,36,.14)}
+.tool.t5 .ico{color:#34d399;background:rgba(52,211,153,.14)}
+.tool.t6 .ico{color:#22d3ee;background:rgba(34,211,238,.14)}
+
+/* شرائح قابلة للتمرير (بدل الصناديق المتكدسة) */
+.seg.chips{background:none;border:0;padding:0;gap:6px;overflow-x:auto;scrollbar-width:none}
+.seg.chips::-webkit-scrollbar{display:none}
+.seg.chips button{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.85rem;background:var(--panel)}
+.seg.chips button.on{background:rgba(var(--acc-rgb),.15);color:var(--accent);border-color:rgba(var(--acc-rgb),.45)}
+.tabs-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 16px;padding:2px;scroll-snap-type:x proximity}
+.tabs-scroll::-webkit-scrollbar{display:none}
+.tabs-scroll button{font:inherit;flex:none;white-space:nowrap;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:.88rem;cursor:pointer;scroll-snap-align:start}
+.tabs-scroll button.on{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 72%,var(--accent2)));color:#04221e;border-color:transparent;box-shadow:0 6px 18px -8px rgba(var(--acc-rgb),.8)}
+
+/* اختيار نوع المنشور كبطاقات */
+.kind-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kind-pick button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-weight:600;font-size:.85rem;text-align:center}
+.kind-pick .kp-ic{font-size:1.4rem}
+.kind-pick button.on{border-color:var(--accent);color:var(--text);background:rgba(var(--acc-rgb),.1);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14)}
+
+/* الشريط السفلي: كبسولة للعنصر النشط */
+@media (max-width:900px){
+  .bottom-nav .on::before{display:none}
+  .bottom-nav a .ico,.bottom-nav button .ico{padding:4px 16px;border-radius:99px;box-sizing:content-box;transition:background-color .2s}
+  .bottom-nav .on .ico{background:rgba(var(--acc-rgb),.16);filter:none}
+  .hello{flex-direction:row;padding:16px}
+  .lvl-cap{display:none}
+  /* الصفحة الأولى: العنوان أولاً ثم المجسّم بحجم معقول */
+  .hero-3d{order:0;height:250px;margin-top:4px}
+  .hero{padding-top:20px}
+  .hero-poster img{width:120px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
