@@ -153,6 +153,7 @@ export class Viewer {
     this.renderer.domElement.removeEventListener('pointerdown', this._onDown);
     this.renderer.domElement.removeEventListener('pointerup', this._onUp);
     this.renderer.dispose();
+    this.renderer.forceContextLoss?.();   // نحرر سياق WebGL فوراً (المتصفح يسمح بعدد محدود)
     this.renderer.domElement.remove();
   }
 }

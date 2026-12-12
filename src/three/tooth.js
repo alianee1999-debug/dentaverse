@@ -105,12 +105,12 @@ function crownGeo(s, { rs = 1, hs = 1, yOff = 0, amp = 1, seg = 72 } = {}) {
 // ---------- هندسة الجذر ----------
 const ROOT_P = [[1, 0.04], [0.97, -0.15], [0.86, -0.45], [0.62, -0.75], [0.32, -0.94], [0, -1]];
 const CANAL_P = [[1, 0.04], [0.95, -0.3], [0.75, -0.7], [0.45, -0.96], [0, -0.985]];
-function rootGeo(rx, rz, len, layer = 1, { canal = false, bend = 0, bulb = 0, blunt = 0 } = {}) {
+function rootGeo(rx, rz, len, layer = 1, { canal = false, bend = 0, bulb = 0, blunt = 0, seg = 40 } = {}) {
   const prof = (canal ? CANAL_P : ROOT_P).map(([r, y]) => new THREE.Vector2(r * layer, y * len));
   if (blunt) { prof[prof.length - 2].x *= 1.8; prof[prof.length - 1].y *= 0.97; }
-  const pts = new THREE.SplineCurve(prof).getPoints(40).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y));
+  const pts = new THREE.SplineCurve(prof).getPoints(seg < 40 ? 24 : 40).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y));
   pts[pts.length - 1].x = 0;
-  const g = new THREE.LatheGeometry(pts, 40);
+  const g = new THREE.LatheGeometry(pts, seg);
   eachVertex(g, (v) => {
     const k = -v.y / len;
     const b = 1 + bulb * smooth(0.5, 0.95, k);
@@ -191,6 +191,7 @@ export function buildTooth(key, viz = {}, { mats = makeMats(), seg = 72 } = {}) 
 
   // الجذور
   const rootOpts = {
+    seg: Math.min(40, seg),
     bend: dev === 'dilaceration' ? 0.9 : 0,
     bulb: viz.root?.hypercementosis ? 0.55 : 0,
     blunt: viz.root?.apical ? 1 : 0,
