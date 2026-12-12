@@ -5,13 +5,18 @@
 //
 //  متغيرات Vercel:
 //    NOTIFY_SECRET      (إلزامي) نفس القيمة الموجودة في Supabase → private.settings
-//    BREVO_API_KEY      (إلزامي) مفتاح Brevo المجاني (300 رسالة يومياً)
-//    MAIL_FROM          (إلزامي) البريد المُرسِل بعد توثيقه في Brevo
+//  الطريقة الأسهل — Gmail (بدون أي حساب إضافي):
+//    GMAIL_USER         بريد Gmail المُرسِل
+//    GMAIL_APP_PASSWORD كلمة مرور التطبيق (16 حرفاً) من myaccount.google.com/apppasswords
+//  أو Brevo (إن لم يُضبط Gmail):
+//    BREVO_API_KEY      مفتاح Brevo المجاني (300 رسالة يومياً)
+//    MAIL_FROM          البريد المُرسِل بعد توثيقه في Brevo
 //    MAIL_FROM_NAME     (اختياري) اسم المرسل — الافتراضي DentaVerse
 //    ADMIN_NOTIFY_EMAIL (اختياري) بريد الأدمن لتنبيهه بكل تسجيل جديد
 //    APP_URL            (اختياري) رابط التطبيق
 // =====================================================================
-import { timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual, randomUUID } from 'node:crypto';
+import tls from 'node:tls';
 
 const APP_URL = process.env.APP_URL || 'https://dentaverse-college.vercel.app';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,13 +29,64 @@ function sameSecret(a, b) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+// ---------- Gmail SMTP بدون مكتبات (TLS على المنفذ 465) ----------
+const b64 = (t) => Buffer.from(String(t), 'utf8').toString('base64');
+const word = (t) => `=?UTF-8?B?${b64(t)}?=`;
+const clean = (e) => String(e).replace(/[\r\n<>]/g, '');
+
+function smtpSend({ user, pass, fromName, to, toName, subject, html }) {
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com', port = +(process.env.SMTP_PORT || 465);
+  return new Promise((resolve, reject) => {
+    const sock = tls.connect({ host, port, servername: host });
+    let buf = '', waiter = null, done = false;
+    const fail = (e) => { if (!done) { done = true; sock.destroy(); reject(e); } };
+    sock.setTimeout(12000, () => fail(new Error('SMTP timeout')));
+    sock.on('error', fail);
+    sock.on('data', (d) => {
+      buf += d.toString('utf8');
+      // رد كامل = سطر رمزه متبوع بمسافة (وليس "-")
+      const m = buf.match(/(^|\r\n)(\d{3}) [^\r\n]*\r\n$/);
+      if (m && waiter) { const w = waiter, text = buf; waiter = null; buf = ''; w(+m[2], text); }
+    });
+    const step = (cmd, ok) => new Promise((res, rej) => {
+      waiter = (code, text) => (ok.includes(code) ? res() : rej(new Error(`SMTP ${code}: ${text.trim().slice(0, 160)}`)));
+      if (cmd != null) sock.write(cmd + '\r\n');
+    });
+    const body = b64(html).replace(/.{1,76}/g, '$&\r\n');
+    const msg = [
+      `From: ${word(fromName)} <${clean(user)}>`,
+      `To: ${toName ? word(toName) + ' ' : ''}<${clean(to)}>`,
+      `Subject: ${word(subject)}`,
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${randomUUID()}@dentaverse.app>`,
+      'MIME-Version: 1.0',
+      'Content-Type: text/html; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '', body + '.',
+    ].join('\r\n');
+    (async () => {
+      await step(null, [220]);
+      await step('EHLO dentaverse.app', [250]);
+      await step('AUTH PLAIN ' + b64(`\0${user}\0${pass}`), [235]);
+      await step(`MAIL FROM:<${clean(user)}>`, [250]);
+      await step(`RCPT TO:<${clean(to)}>`, [250, 251]);
+      await step('DATA', [354]);
+      await step(msg, [250]);
+      done = true; sock.end('QUIT\r\n'); resolve();
+    })().catch(fail);
+  });
+}
+
 async function send({ to, name, subject, html }) {
+  const gUser = process.env.GMAIL_USER, gPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  const fromName = process.env.MAIL_FROM_NAME || 'DentaVerse';
+  if (gUser && gPass) return smtpSend({ user: gUser, pass: gPass, fromName, to, toName: name, subject, html });
   const key = process.env.BREVO_API_KEY, from = process.env.MAIL_FROM;
-  if (!key || !from) throw new Error('BREVO_API_KEY / MAIL_FROM غير مضبوطين في Vercel');
+  if (!key || !from) throw new Error('اضبط GMAIL_USER + GMAIL_APP_PASSWORD (أو BREVO_API_KEY + MAIL_FROM) في Vercel');
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: { email: from, name: process.env.MAIL_FROM_NAME || 'DentaVerse' }, to: [{ email: to, name: name || undefined }], subject, htmlContent: html }),
+    body: JSON.stringify({ sender: { email: from, name: fromName }, to: [{ email: to, name: name || undefined }], subject, htmlContent: html }),
   });
   if (!r.ok) throw new Error(`Brevo ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
