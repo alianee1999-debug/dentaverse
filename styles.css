@@ -801,3 +801,16 @@ html[lang=en] .dup-en{display:none}
 .doc-sum-more[hidden]{display:none}
 .new-sum{animation:newSum 2.4s ease-in-out 3}
 @keyframes newSum{0%,100%{box-shadow:0 0 0 0 rgba(67,209,122,0)}50%{box-shadow:0 0 0 5px rgba(67,209,122,.18)}}
+
+/* المواد الأساسية */
+.sci-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.sci-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.sci-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.sci-ic{font-size:2rem}
+.sci-topic summary{cursor:pointer;list-style:none;font-size:1rem}
+.sci-topic summary::-webkit-details-marker{display:none}
+.sci-topic summary::after{content:'▾';float:left;color:var(--muted);transition:transform .2s}
+html[dir=ltr] .sci-topic summary::after{float:right}
+.sci-topic[open] summary::after{transform:rotate(180deg)}
+.sci-topic ul{margin:10px 0 0;padding-inline-start:20px;line-height:1.9}
+.sci-topic li{margin-bottom:4px}
