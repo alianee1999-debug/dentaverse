@@ -624,3 +624,5 @@ body{overscroll-behavior-y:none;text-rendering:optimizeLegibility}
 .dz-big{font-size:2.2rem;line-height:1}
 [data-mode=light] .qb-stem,[data-mode=light] .qb-nums div,[data-mode=light] .qb-me div{background:#f6f8fc}
 [data-mode=light] .qb-score{background:radial-gradient(closest-side,#fff 78%,transparent 79% 100%),conic-gradient(var(--accent) calc(var(--p)*1%),#e6ebf3 0)}
+
+html[lang=en] .dup-en{display:none}
