@@ -7,6 +7,7 @@ import { QB1 } from './qbank1.js';
 import { QB2 } from './qbank2.js';
 import { QB3 } from './qbank3.js';
 import { QB4 } from './qbank4.js';
+import { EN_QB, enOn, T } from '../i18n/content.js';
 
 export const BANK = Object.fromEntries([...QB1, ...QB2, ...QB3, ...QB4].map((x) => [x.id, x]));
 
@@ -19,31 +20,39 @@ function build(kind, did, stem, q, correct, wrong, explain) {
   return { kind, did, stem, q, options: opts, answer: opts.indexOf(correct), explain };
 }
 
+const src = (d) => { const e = enOn() && EN_QB[d.id]; return e ? { c: e[0], m: e[1] } : BANK[d.id]; };
 export function caseOf(d) {
-  const b = BANK[d.id]; if (!b) return null;
+  const b = src(d); if (!b) return null;
   const [v, q, c, w1, w2, w3, e] = b.c;
   return build('case', d.id, v, q, c, [w1, w2, w3], e);
 }
 export function mcqOf(d) {
-  const b = BANK[d.id]; if (!b) return null;
+  const b = src(d); if (!b) return null;
   const [q, c, w1, w2, w3, e] = b.m;
   return build('mcq', d.id, null, q, c, [w1, w2, w3], e);
 }
 
 // ---- المولّد التلقائي ----
-const clip = (s, n = 120) => { s = String(s).split(/[.؛]\s/)[0].trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-const mask = (txt, d) => { let t = txt; for (const w of [d.ar, d.ar.split(' (')[0], d.ar.split(' —')[0]]) if (w && w.length > 3) t = t.split(w).join('هذه الحالة'); return t; };
+const clip = (s, n = 120) => { s = String(s).split(/[.؛;]\s/)[0].trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const mask = (txt, d) => {
+  let t = txt;
+  const names = enOn() ? [d.en, d.en.split(' (')[0], d.en.split(' —')[0], d.en.split(' /')[0]] : [d.ar, d.ar.split(' (')[0], d.ar.split(' —')[0]];
+  const repl = enOn() ? 'this condition' : 'هذه الحالة';
+  for (const w of names) if (w && w.length > 3) t = t.split(w).join(repl);
+  return t;
+};
 function peers(d, n) {
   const same = DISEASES.filter((x) => x.id !== d.id && x.cat === d.cat && x.id !== 'healthy' && x.id !== 'peri-implant-health');
   const pool = same.length >= n ? same : same.concat(DISEASES.filter((x) => x.id !== d.id && x.cat !== d.cat));
   return pick(pool, n);
 }
+const N = (d) => T(d, 'name');
 const AUTO = [
-  (d) => build('auto', d.id, null, `أي حالة يطابقها هذا الوصف؟\n«${clip(mask(d.def, d), 220)}»`, d.ar, peers(d, 3).map((x) => x.ar), `${d.ar}: ${clip(d.def, 260)}`),
-  (d) => build('auto', d.id, null, `مريض لديه: ${clip(mask(d.signs, d), 220)}. ما التشخيص الأرجح؟`, d.ar, peers(d, 3).map((x) => x.ar), `العلامات المميزة لـ ${d.ar}: ${clip(d.signs, 260)}`),
-  (d) => build('auto', d.id, null, `ما العلاج الأنسب لـ «${d.ar}»؟`, clip(d.tx), peers(d, 3).map((x) => clip(x.tx)), `العلاج: ${d.tx}`),
-  (d) => build('auto', d.id, null, `ما الذي يدعم تشخيص «${d.ar}»؟`, clip(mask(d.dx, d)), peers(d, 3).map((x) => clip(mask(x.dx, x))), `التشخيص: ${d.dx}`),
-  (d) => build('auto', d.id, null, `ما السبب أو عامل الخطر الأهم في «${d.ar}»؟`, clip(d.cause), peers(d, 3).map((x) => clip(x.cause)), `السبب: ${d.cause}`),
+  (d) => build('auto', d.id, null, enOn() ? `Which condition matches this description?\n“${clip(mask(T(d, 'def'), d), 220)}”` : `أي حالة يطابقها هذا الوصف؟\n«${clip(mask(T(d, 'def'), d), 220)}»`, N(d), peers(d, 3).map(N), `${N(d)}: ${clip(T(d, 'def'), 260)}`),
+  (d) => build('auto', d.id, null, enOn() ? `A patient presents with: ${clip(mask(T(d, 'signs'), d), 220)}. Most likely diagnosis?` : `مريض لديه: ${clip(mask(T(d, 'signs'), d), 220)}. ما التشخيص الأرجح؟`, N(d), peers(d, 3).map(N), (enOn() ? `Key features of ${N(d)}: ` : `العلامات المميزة لـ ${N(d)}: `) + clip(T(d, 'signs'), 260)),
+  (d) => build('auto', d.id, null, enOn() ? `Most appropriate treatment for “${N(d)}”?` : `ما العلاج الأنسب لـ «${N(d)}»؟`, clip(T(d, 'tx')), peers(d, 3).map((x) => clip(T(x, 'tx'))), (enOn() ? 'Treatment: ' : 'العلاج: ') + T(d, 'tx')),
+  (d) => build('auto', d.id, null, enOn() ? `What supports the diagnosis of “${N(d)}”?` : `ما الذي يدعم تشخيص «${N(d)}»؟`, clip(mask(T(d, 'dx'), d)), peers(d, 3).map((x) => clip(mask(T(x, 'dx'), x))), (enOn() ? 'Diagnosis: ' : 'التشخيص: ') + T(d, 'dx')),
+  (d) => build('auto', d.id, null, enOn() ? `The main cause or risk factor of “${N(d)}”?` : `ما السبب أو عامل الخطر الأهم في «${N(d)}»؟`, clip(T(d, 'cause')), peers(d, 3).map((x) => clip(T(x, 'cause'))), (enOn() ? 'Cause: ' : 'السبب: ') + T(d, 'cause')),
 ];
 export const autoOf = (d, i = Math.floor(Math.random() * AUTO.length)) => {
   const q = AUTO[i % AUTO.length](d);
@@ -58,7 +67,7 @@ export function questionsFor(d) {
 // اختبار مختلط: mode = 'case' | 'mcq' | 'mix' ; cat = 'all' | id ; ids = قائمة أمراض محددة (للمراجعة)
 export function makeExam({ mode = 'mix', cat = 'all', n = 10, ids = null }) {
   let pool = DISEASES.filter((d) => (cat === 'all' || d.cat === cat) && (!ids || ids.includes(d.id)));
-  if (mode === 'case') pool = pool.filter((d) => BANK[d.id]);
+  if (mode === 'case') pool = pool.filter((d) => src(d));
   const out = [];
   let guard = 0;
   while (out.length < n && pool.length && guard++ < n * 20) {
