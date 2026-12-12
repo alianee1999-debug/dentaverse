@@ -134,6 +134,8 @@ export const EXTRA = {
   'أنثى': 'Female', 'ذكر': 'Male', 'المريض/الممتحن': 'Patient/examiner',
   'تعذر تحميل النموذج — تأكد من رفع مجلد models/teeth': 'Could not load the model — make sure the models/teeth folder is uploaded',
   'الفكّان — CBCT واقعي': 'Jaws — realistic CBCT', 'القوس السني — مبسّط': 'Dental arch — simplified', 'حجر الزاوية': 'cornerstone',
+  'جارٍ تحميل الفك ثلاثي الأبعاد…': 'Loading the 3D jaw…', '32 سناً بترقيم FDI': '32 teeth · FDI numbering', 'فكّان متحركان': 'Moving jaws',
+  'اضغط لفتح الفك التفاعلي': 'Tap to open the interactive jaw', 'اسحب للتدوير · افتح الفك التفاعلي': 'Drag to rotate · open the interactive jaw',
   // ---------- Levels ----------
   'طالب مبتدئ': 'Beginner student', 'مستكشف الفم': 'Mouth explorer', 'خبير اللثة': 'Perio expert', 'جرّاح المستقبل': 'Future surgeon', 'أستاذ الابتسامة': 'Smile master', 'أسطورة DentaVerse': 'DentaVerse legend',
   // ---------- Perio diagnosis ----------
