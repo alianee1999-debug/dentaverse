@@ -1,5 +1,6 @@
 // English dictionary — additions (new screens, tooth data, 3D models, categories, universities)
 export const EXTRA = {
+  'صعب (بورد)': 'Hard (board)', 'لا توجد أسئلة بهذه الإعدادات': 'No questions for these settings',
   '⏸️ إيقاف الحركة': '⏸️ Pause motion',
   '▶️ تشغيل الحركة': '▶️ Play motion',
   '👆 اضغط على أي جزء لمعرفة اسمه. اسحب للتدوير وقرّب بإصبعين.': '👆 Tap any part to identify it. Drag to rotate, pinch to zoom.',
