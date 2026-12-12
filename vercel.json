@@ -5,6 +5,9 @@
     },
     "api/admin.js": {
       "maxDuration": 15
+    },
+    "api/notify.js": {
+      "maxDuration": 15
     }
   },
   "headers": [
