@@ -1,7 +1,8 @@
 // =====================================================================
 //  بنك الأسئلة: حالات سريرية + MCQ لكل أمراض الأسنان، مع مراجعة الأخطاء
 // =====================================================================
-import { makeExam, questionsFor, stats, CATEGORIES, DISEASES, byId, BANK } from '../data/qbank.js';
+import { makeExam, questionsFor, stats, CATEGORIES, DISEASES, byId, BANK, loadQX, QX_CATS } from '../data/qbank.js';
+import { QX_COUNT } from '../data/qx_count.js';
 import { esc, go } from '../ui.js';
 import { addXP, isLogged } from '../state.js';
 import { enOn } from '../i18n/content.js';
@@ -15,9 +16,14 @@ const LET_AR = ['أ', 'ب', 'ج', 'د'], LET_EN = ['A', 'B', 'C', 'D'];
 
 export async function render(el, { query }) {
   const st = stats();
-  let mode = 'mix', cat = query.cat || 'all', n = 10;
+  let mode = 'mix', cat = query.cat || 'all', n = 10, level = 0;
+  const LV = { 1: ['🟢', 'سهل'], 2: ['🟡', 'متوسط'], 3: ['🔴', 'صعب (بورد)'] };
 
-  if (query.d && byId(query.d)) return run(questionsFor(byId(query.d)), byId(query.d).ar);
+  if (query.d && byId(query.d)) {
+    el.innerHTML = '<div class="card"><span class="spinner"></span></div>';
+    await loadQX([byId(query.d).cat]);
+    return run(questionsFor(byId(query.d)), byId(query.d).ar);
+  }
 
   function setup() {
     const wrong = getWrong(), my = getStats();
@@ -31,8 +37,8 @@ export async function render(el, { query }) {
       </div>
       <div class="qb-nums">
         <div><b>${st.diseases}</b><span>مرضاً</span></div>
-        <div><b>${st.cases}</b><span>حالة سريرية</span></div>
-        <div><b dir="ltr">1000+</b><span>سؤال MCQ</span></div>
+        <div><b>${st.cases + QX_COUNT.cases}</b><span>حالة سريرية</span></div>
+        <div><b>${st.mcq + QX_COUNT.mcq}</b><span>سؤال MCQ</span></div>
       </div>
     </section>
 
@@ -45,6 +51,10 @@ export async function render(el, { query }) {
           ${[['mix', '🔀', 'مختلط', 'حالات + أسئلة'], ['case', '🧑‍⚕️', 'حالات سريرية', 'سيناريو مريض'], ['mcq', '✅', 'MCQ', 'أسئلة مباشرة'], ['wrong', '🔁', 'أخطائي', wrong.length ? `${wrong.length} مرض` : 'لا يوجد بعد']]
             .map(([k, ic, t, s]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}" ${k === 'wrong' && !wrong.length ? 'disabled' : ''}><span class="kp-ic">${ic}</span><b>${t}</b><small>${s}</small></button>`).join('')}
         </div>
+      </div>
+      <div>
+        <label class="lbl">المستوى</label>
+        <div class="seg-tabs" id="lvl">${[[0, '🎯', 'الكل'], [1, ...LV[1]], [2, ...LV[2]], [3, ...LV[3]]].map(([k, ic, t]) => `<button data-l="${k}" class="${level === k ? 'on' : ''}">${ic} ${t}</button>`).join('')}</div>
       </div>
       <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px">
         <div><label class="lbl">القسم</label>
@@ -60,18 +70,23 @@ export async function render(el, { query }) {
     <div class="qb-list" id="list"></div>`;
 
     el.querySelectorAll('#modes button').forEach((b) => b.onclick = () => { mode = b.dataset.m; el.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('on', x === b)); });
+    el.querySelectorAll('#lvl button').forEach((b) => b.onclick = () => { level = +b.dataset.l; el.querySelectorAll('#lvl button').forEach((x) => x.classList.toggle('on', x === b)); });
     el.querySelector('#cat').onchange = (e) => { cat = e.target.value; drawList(); };
     el.querySelector('#n').onchange = (e) => { n = +e.target.value; };
     el.querySelector('#q').oninput = drawList;
-    el.querySelector('#start').onclick = () => {
-      const qs = mode === 'wrong' ? makeExam({ mode: 'mix', ids: getWrong(), n }) : makeExam({ mode, cat, n });
-      if (!qs.length) return;
+    el.querySelector('#start').onclick = async (e) => {
+      e.currentTarget.disabled = true;
+      const cats = mode === 'wrong' ? [...new Set(getWrong().map((id) => byId(id)?.cat))] : cat === 'all' ? QX_CATS : [cat];
+      await loadQX(cats);
+      const qs = mode === 'wrong' ? makeExam({ mode: 'mix', ids: getWrong(), n }) : makeExam({ mode, cat, n, level });
+      e.target.disabled = false;
+      if (!qs.length) { e.target.textContent = 'لا توجد أسئلة بهذه الإعدادات'; return; }
       run(qs, mode === 'wrong' ? 'مراجعة أخطائي' : null);
     };
     function drawList() {
       const q = el.querySelector('#q').value.trim().toLowerCase();
       const items = DISEASES.filter((d) => (cat === 'all' || d.cat === cat) && (!q || `${d.ar} ${d.en}`.toLowerCase().includes(q)));
-      el.querySelector('#list').innerHTML = items.map((d) => `<a href="#/qbank?d=${d.id}" class="qb-item"><span class="ic">${d.icon}</span><span><b>${esc(d.ar)}</b><small class="mono">${esc(d.en)}</small></span><span class="badge">${BANK[d.id] ? '5' : '3'} أسئلة</span></a>`).join('') || '<div class="empty">لا نتائج</div>';
+      el.querySelector('#list').innerHTML = items.map((d) => `<a href="#/qbank?d=${d.id}" class="qb-item"><span class="ic">${d.icon}</span><span><b>${esc(d.ar)}</b><small class="mono">${esc(d.en)}</small></span><span class="badge">${(QX_COUNT.per[d.id] || 0) + (BANK[d.id] ? 2 : 3)} أسئلة</span></a>`).join('') || '<div class="empty">لا نتائج</div>';
     }
     drawList();
   }
@@ -90,7 +105,7 @@ export async function render(el, { query }) {
       </div>
       ${title ? `<p class="small muted" style="margin:0 2px 10px">${esc(title)}</p>` : ''}
       <div class="card qb-card">
-        <div class="qb-kind">${q.kind === 'case' ? '🧑‍⚕️ حالة سريرية' : q.kind === 'mcq' ? '✅ MCQ' : '🧩 سؤال مراجعة'}</div>
+        <div class="qb-kind row between"><span>${q.kind === 'case' ? '🧑‍⚕️ حالة سريرية' : q.kind === 'mcq' ? '✅ MCQ' : '🧩 سؤال مراجعة'}</span>${q.level && LV[q.level] ? `<span class="badge lv${q.level}">${LV[q.level][0]} ${LV[q.level][1]}</span>` : ''}</div>
         ${q.stem ? `<div class="qb-stem">${esc(q.stem)}</div>` : ''}
         <h3 class="qb-q">${esc(q.q).replace(/\n/g, '<br/>')}</h3>
         <div>${q.options.map((o, j) => {
