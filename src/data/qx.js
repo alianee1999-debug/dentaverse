@@ -17,6 +17,8 @@ const FILES = {
   bone: () => import('./qx_bone.js'),
   saliva: () => import('./qx_saliva.js'),
   tmj: () => import('./qx_tmj.js'),
+  dev: () => import('./qx_dev.js'),
+  mucosa: () => import('./qx_mucosa.js'),
 };
 export const QX = {};
 const done = new Map();
