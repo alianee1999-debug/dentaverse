@@ -3,7 +3,8 @@ import { state, loadSession, loadProfile, isLogged, isTeacher, isAdmin, role, le
 import { esc, toast, go } from './ui.js';
 import { CONFIG } from './config.js';
 import { icon } from './icons.js';
-import { applyPrefs, startTranslator, openSettings, translateNow } from './prefs.js';
+import { applyPrefs, startTranslator, openSettings, translateNow, isEn } from './prefs.js';
+import { loadEnContent } from './i18n/content.js';
 
 // تحميل الصفحات عند الطلب (Code splitting طبيعي عبر ES modules)
 const routes = {
@@ -54,6 +55,13 @@ const TABS = [
   { r: 'anatomy', ic: 'tooth', t: 'التشريح' },
   { r: 'atlas', ic: 'layers', t: 'الأطلس' },
 ];
+
+// تسجيل الخروج: يمسح بيانات الجلسة الشخصية من هذا الجهاز (مهم في أجهزة المختبر المشتركة)
+async function signOut() {
+  try { await sb?.auth.signOut(); } catch { /* غير متصل */ }
+  try { sessionStorage.clear(); ['dv_wrong', 'dv_qb_stats', 'dv_seen'].forEach((k) => localStorage.removeItem(k)); } catch { /* */ }
+  state.session = null; state.profile = null; go('');
+}
 
 let cleanup = null;
 const app = document.getElementById('app');
@@ -131,14 +139,14 @@ async function render() {
     app.innerHTML = `<div class="card pad-lg" style="max-width:620px;margin:60px auto;text-align:center"><div style="font-size:48px">⚙️</div>
       <h2>لم يُعثر على ملفك الشخصي</h2><p class="muted">تأكد من تشغيل <span class="mono">supabase/schema.sql</span> قبل إنشاء الحسابات، ثم أنشئ حساباً جديداً.</p>
       <button class="btn" id="lo">تسجيل الخروج</button></div>`;
-    document.getElementById('lo').onclick = async () => { await sb.auth.signOut(); state.session = null; go(''); };
+    document.getElementById('lo').onclick = signOut;
     return;
   }
   if (isLogged() && state.profile?.status === 'suspended' && !['', 'login', 'register'].includes(name)) {
     app.innerHTML = `<div class="card pad-lg" style="max-width:560px;margin:60px auto;text-align:center"><div style="font-size:48px">⛔</div>
       <h2>تم إيقاف حسابك</h2><p class="muted">تواصل مع إدارة التطبيق لمعرفة السبب أو لإعادة التفعيل.</p>
       <button class="btn" id="lo">تسجيل الخروج</button></div>`;
-    document.getElementById('lo').onclick = async () => { await sb.auth.signOut(); state.session = null; state.profile = null; go(''); };
+    document.getElementById('lo').onclick = signOut;
     return;
   }
   if (route.guard && !route.guard()) { toast('ليست لديك صلاحية لهذه الصفحة', 'err'); return go(isLogged() ? 'dashboard' : ''); }
@@ -153,7 +161,7 @@ async function render() {
   }
 
   let mod;
-  try { mod = await route.load(); }
+  try { if (isEn()) await loadEnContent(); mod = await route.load(); }
   catch (e) { if (my !== renderId) return; console.error(e); app.innerHTML = `<div class="empty"><div class="big">⚠️</div><p>تعذر تحميل الصفحة. تحقق من اتصال الإنترنت.</p></div>`; return; }
 
   if (my !== renderId) return;
@@ -177,9 +185,7 @@ document.addEventListener('click', (e) => {
 });
 
 function bindShell() {
-  document.getElementById('logout')?.addEventListener('click', async () => {
-    await sb?.auth.signOut(); state.session = null; state.profile = null; go('');
-  });
+  document.getElementById('logout')?.addEventListener('click', signOut);
   const side = document.getElementById('side');
   const scrim = document.getElementById('scrim');
   const close = () => { side.classList.remove('open'); scrim?.classList.remove('on'); };

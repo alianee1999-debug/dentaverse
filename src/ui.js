@@ -26,7 +26,8 @@ export const loading = (t = 'جارٍ التحميل…') => `<div class="loadin
 export const empty = (icon, t) => `<div class="empty"><div class="big">${icon}</div><p>${esc(t)}</p></div>`;
 
 export function fmtDate(d) {
-  try { return new Intl.DateTimeFormat('ar-IQ', { dateStyle: 'medium' }).format(new Date(d)); } catch { return d; }
+  const en = (() => { try { return JSON.parse(localStorage.getItem('dv_prefs') || '{}').lang === 'en'; } catch { return false; } })();
+  try { return new Intl.DateTimeFormat(en ? 'en-GB' : 'ar-IQ', { dateStyle: 'medium' }).format(new Date(d)); } catch { return d; }
 }
 
 // تحويل Markdown بسيط إلى HTML آمن (للردود)

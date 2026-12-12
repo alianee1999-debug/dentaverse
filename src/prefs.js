@@ -85,21 +85,27 @@ export function translateText(raw) {
   if (NORM[core] != null) return flip(pre) + NORM[core] + flip(post);
   for (const [re, fn] of PATTERNS) {
     const mm = re.exec(core);
-    if (mm) return flip(pre) + (typeof fn === 'function' ? fn(...mm) : core.replace(re, fn)) + flip(post);
+    if (mm) { const r = typeof fn === 'function' ? fn(...mm) : core.replace(re, fn); if (r == null || r === core) return null; return flip(pre) + r + flip(post); }
   }
   return null;
 }
 function walk(node) {
-  if (node.nodeType === 3) { const t = translateText(node.nodeValue); if (t != null) node.nodeValue = t; return; }
-  if (node.nodeType !== 1 || node.closest?.('.no-tr,script,style,textarea,.msg')) return;
+  if (node.nodeType === 3) { const t = translateText(node.nodeValue); if (t != null && t !== node.nodeValue) node.nodeValue = t; return; }
+  if (node.nodeType !== 1) return;
+  if (node.closest?.('.no-tr,script,style,.msg')) return;
   for (const a of ['placeholder', 'title', 'aria-label']) {
-    const v = node.getAttribute?.(a); const t = v && translateText(v); if (t) node.setAttribute(a, t);
+    const v = node.getAttribute?.(a); const t = v && translateText(v); if (t && t !== v) node.setAttribute(a, t);
   }
+  if (node.tagName === 'TEXTAREA') return;   // نترجم التلميح فقط، لا ما يكتبه المستخدم
   node.childNodes.forEach(walk);
 }
 let obs = null;
 export function startTranslator() {
   if (obs) return;
+  // نوافذ التأكيد الأصلية (confirm/prompt) لا تمر عبر الصفحة، فنترجم نصها هنا
+  const _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(window);
+  window.confirm = (m) => _confirm(isEn() ? (translateText(String(m)) ?? m) : m);
+  window.prompt = (m, d) => _prompt(isEn() ? (translateText(String(m)) ?? m) : m, d);
   obs = new MutationObserver((muts) => {
     if (!isEn()) return;
     for (const m of muts) {
