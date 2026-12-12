@@ -117,6 +117,7 @@ export async function render(el) {
         <a href="#/flashcards" class="tool t5">${icon('cards', 22)}<span>البطاقات <b id="due"></b></span></a>
         <a href="#/qbank" class="tool t6">${icon('quiz', 22)}<span>بنك الأسئلة</span></a>
         <a href="#/sci" class="tool t2">${icon('cap', 22)}<span>المواد الأساسية</span></a>
+        <a href="#/decks" class="tool t4">${icon('cards', 22)}<span>بطاقات جاهزة</span></a>
       </div>
       <div class="card" id="annCard" style="display:none"><h3>📢 إعلانات الكلية</h3><div id="ann"></div></div>
       <a class="card" href="#/disease/${dod.id}" style="display:block;color:inherit">

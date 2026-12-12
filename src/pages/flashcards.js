@@ -17,6 +17,7 @@ export async function render(el, { query }) {
   el.innerHTML = `
   <div class="page-head">
     <div><h1>🃏 البطاقات الذكية</h1><p>يولّدها الذكاء الاصطناعي من أي موضوع أو محاضرة، وتُجدول مراجعتها بخوارزمية SM-2.</p></div>
+    <a class="btn ghost" href="#/decks">🗂️ بطاقات جاهزة لكل مرض</a>
   </div>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start" id="fg">
     <div id="review"></div>

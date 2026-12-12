@@ -19,7 +19,7 @@ export async function render(el, { params }) {
 // ---- حالة سريرية تفاعلية + رابط لكل أسئلة المرض ----
 export function caseCard(d) {
   return `<div class="card qb-mini" id="caseBox">
-    <div class="row between"><b>🧑‍⚕️ حالة سريرية — اختبر نفسك</b><a class="small" href="#/qbank?d=${d.id}">كل الأسئلة ←</a></div>
+    <div class="row between"><b>🧑‍⚕️ حالة سريرية — اختبر نفسك</b><span class="row" style="gap:10px"><a class="small" href="#/decks?d=${d.id}">🗂️ بطاقات</a><a class="small" href="#/qbank?d=${d.id}">كل الأسئلة ←</a></span></div>
     <div id="caseBody"></div></div>`;
 }
 export function wireCase(el, d) {
