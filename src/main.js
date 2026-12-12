@@ -27,6 +27,7 @@ const routes = {
   tutor:       { load: () => import('./pages/tutor.js'), auth: true },
   flashcards:  { load: () => import('./pages/flashcards.js'), auth: true },
   qbank:       { load: () => import('./pages/qbank.js') },
+  sci:         { load: () => import('./pages/sciences.js') },
 };
 
 const NAV = [
@@ -39,6 +40,7 @@ const NAV = [
   { r: 'atlas', ic: 'layers', t: 'أطلس الأمراض', tag: '3D' },
   { r: 'perio', ic: 'chart', t: 'مخطط اللثة الذكي' },
   { r: 'qbank', ic: 'quiz', t: 'بنك الأسئلة والحالات', tag: 'جديد' },
+  { r: 'sci', ic: 'cap', t: 'المواد الأساسية', tag: 'جديد' },
   { sec: 'الذكاء الاصطناعي' },
   { r: 'patient', ic: 'steth', t: 'المريض الافتراضي', tag: 'AI', auth: true },
   { r: 'tutor', ic: 'sparkles', t: 'المعلّم الذكي', tag: 'AI', auth: true },
@@ -122,7 +124,7 @@ function shell(active) {
     <div class="side-scrim" id="scrim"></div>
     <nav class="bottom-nav">
       ${TABS.map((t) => { const x = t.auth && !isLogged() ? { ...t, ...t.alt, ic: t.alt.ic || t.ic } : t; return `<a href="#/${x.r}" class="${active === x.r ? 'on' : ''}">${icon(x.ic, 22)}<span>${x.t}</span></a>`; }).join('')}
-      <button id="menuBtn" class="${['patient', 'tutor', 'flashcards', 'perio', 'qbank', 'teacher', 'admin', 'realistic'].includes(active) && isLogged() ? 'on' : ''}">${icon('menu', 22)}<span>المزيد</span></button>
+      <button id="menuBtn" class="${['patient', 'tutor', 'flashcards', 'perio', 'qbank', 'sci', 'teacher', 'admin', 'realistic'].includes(active) && isLogged() ? 'on' : ''}">${icon('menu', 22)}<span>المزيد</span></button>
     </nav>
   </div>`;
 }
