@@ -1,5 +1,6 @@
 // English dictionary — additions (new screens, tooth data, 3D models, categories, universities)
 export const EXTRA = {
+  'المواد الأساسية': 'Basic Sciences',
   'صعب (بورد)': 'Hard (board)', 'لا توجد أسئلة بهذه الإعدادات': 'No questions for these settings',
   '⏸️ إيقاف الحركة': '⏸️ Pause motion',
   '▶️ تشغيل الحركة': '▶️ Play motion',
