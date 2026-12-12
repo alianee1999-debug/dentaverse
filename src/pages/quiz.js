@@ -1,6 +1,7 @@
 import { sb } from '../supabase.js';
 import { state, addXP } from '../state.js';
 import { esc, toast, loading } from '../ui.js';
+import { isEn } from '../prefs.js';
 
 export async function render(el, { params }) {
   el.innerHTML = loading();
@@ -20,7 +21,7 @@ export async function render(el, { params }) {
       <div style="margin-top:14px">${q.options.map((o, j) => {
         let cls = answers[i] === j ? 'sel' : '';
         if (done) cls = j === q.answer ? 'right' : answers[i] === j ? 'wrong' : '';
-        return `<button class="opt ${cls}" data-j="${j}" ${done ? 'disabled' : ''}>${['أ', 'ب', 'ج', 'د', 'هـ', 'و'][j]}) ${esc(o)}</button>`;
+        return `<button class="opt ${cls}" data-j="${j}" ${done ? 'disabled' : ''}>${(isEn() ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['أ', 'ب', 'ج', 'د', 'هـ', 'و'])[j]}) ${esc(o)}</button>`;
       }).join('')}</div>
       ${done && q.explain ? `<div class="notice info" style="margin-top:10px">💡 ${esc(q.explain)}</div>` : ''}
       <div class="row between" style="margin-top:18px">

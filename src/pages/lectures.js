@@ -30,7 +30,7 @@ export async function render(el) {
         <div class="row between"><span class="badge acc">${esc(l.subject)}</span><span class="badge">${l.stage ? `المرحلة ${l.stage}` : ({ summary: '📝 ملخص', schedule: '🗓️ برنامج' }[l.kind] || 'كل المراحل')}</span></div>
         <h3 style="margin:0">${esc(l.title)}</h3>
         <p class="small muted" style="margin:0">${esc((l.description || '').slice(0, 100))}</p>
-        <div class="row between small dim"><span>👨‍🏫 ${esc(l.profiles?.full_name || '')}</span><span>👁️ ${l.views} · ${fmtDate(l.created_at)}</span></div>
+        <div class="row between small dim"><span>👨‍🏫 ${esc(l.profiles?.full_name || '')}</span><span>👁️ ${l.views ?? 0} · ${fmtDate(l.created_at)}</span></div>
       </div>`).join('') : empty('📭', 'لا توجد محاضرات مطابقة.');
     list.querySelectorAll('.lec-card').forEach((c) => c.onclick = () => go('lecture/' + c.dataset.id));
   }

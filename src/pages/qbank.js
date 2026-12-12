@@ -4,13 +4,14 @@
 import { makeExam, questionsFor, stats, CATEGORIES, DISEASES, byId, BANK } from '../data/qbank.js';
 import { esc, go } from '../ui.js';
 import { addXP, isLogged } from '../state.js';
+import { enOn } from '../i18n/content.js';
 
 const LS = 'dv_wrong', LS_BEST = 'dv_qb_stats';
 const getWrong = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch { return []; } };
 const setWrong = (a) => { try { localStorage.setItem(LS, JSON.stringify([...new Set(a)].slice(-300))); } catch {} };
 const getStats = () => { try { return JSON.parse(localStorage.getItem(LS_BEST) || '{"done":0,"right":0}'); } catch { return { done: 0, right: 0 }; } };
 const setStats = (s) => { try { localStorage.setItem(LS_BEST, JSON.stringify(s)); } catch {} };
-const LET = ['أ', 'ب', 'ج', 'د'];
+const LET_AR = ['أ', 'ب', 'ج', 'د'], LET_EN = ['A', 'B', 'C', 'D'];
 
 export async function render(el, { query }) {
   const st = stats();
@@ -95,7 +96,7 @@ export async function render(el, { query }) {
         <div>${q.options.map((o, j) => {
           let c = '';
           if (done) c = j === q.answer ? 'right' : picked[i] === j ? 'wrong' : 'dim';
-          return `<button class="opt ${c}" data-j="${j}" ${done ? 'disabled' : ''}><span class="opt-l">${LET[j]}</span><span>${esc(o)}</span></button>`;
+          return `<button class="opt ${c}" data-j="${j}" ${done ? 'disabled' : ''}><span class="opt-l">${(enOn() ? LET_EN : LET_AR)[j]}</span><span>${esc(o)}</span></button>`;
         }).join('')}</div>
         ${done ? `<div class="qb-exp ${picked[i] === q.answer ? 'ok' : 'no'}">
           <b>${picked[i] === q.answer ? '✓ إجابة صحيحة' : '✗ الإجابة الصحيحة: ' + esc(q.options[q.answer])}</b>

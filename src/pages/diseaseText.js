@@ -4,6 +4,7 @@ import { caseOf } from '../data/qbank.js';
 import { esc, go } from '../ui.js';
 import { addXP, isLogged } from '../state.js';
 import { isEn } from '../prefs.js';
+import { T } from '../i18n/content.js';
 
 const sec = (t, body) => `<div class="card dz-sec"><h4>${t}</h4><p style="margin:0">${esc(body)}</p></div>`;
 
@@ -26,7 +27,7 @@ export function wireCase(el, d) {
   let picked = null;
   const draw = () => {
     box.innerHTML = `<div class="qb-stem">${esc(q.stem)}</div><p style="font-weight:700;margin:10px 0">${esc(q.q)}</p>
-      ${q.options.map((o, j) => `<button class="opt ${picked === null ? '' : j === q.answer ? 'right' : j === picked ? 'wrong' : 'dim'}" data-j="${j}" ${picked !== null ? 'disabled' : ''}><span class="opt-l">${'أبجد'[j]}</span><span>${esc(o)}</span></button>`).join('')}
+      ${q.options.map((o, j) => `<button class="opt ${picked === null ? '' : j === q.answer ? 'right' : j === picked ? 'wrong' : 'dim'}" data-j="${j}" ${picked !== null ? 'disabled' : ''}><span class="opt-l">${(isEn() ? 'ABCD' : 'أبجد')[j]}</span><span>${esc(o)}</span></button>`).join('')}
       ${picked !== null ? `<div class="qb-exp ${picked === q.answer ? 'ok' : 'no'}"><b>${picked === q.answer ? '✓ صحيح' : '✗ الإجابة: ' + esc(q.options[q.answer])}</b><p>${esc(q.explain)}</p></div>
       <a class="btn primary" style="width:100%;margin-top:10px" href="#/qbank?d=${d.id}">🧠 تدرّب على كل أسئلة هذا المرض</a>` : ''}`;
     box.querySelectorAll('.opt').forEach((b) => b.onclick = () => { picked = +b.dataset.j; if (picked === q.answer && isLogged()) addXP(2); draw(); });
@@ -41,7 +42,7 @@ function renderText(el, d, cat, prev, next) {
     <div>
       <a href="#/atlas?cat=${d.cat}" class="small">← ${cat.icon} ${esc(cat.ar)}</a>
       <h1 style="margin-top:6px">${d.icon} ${esc(d.ar)}</h1>
-      <p class="mono" style="direction:ltr;text-align:right">${esc(d.en)}</p>
+      <p class="mono dup-en" style="direction:ltr;text-align:right">${esc(d.en)}</p>
     </div>
     <div class="row">
       ${prev ? `<a class="btn sm" href="#/disease/${prev.id}">→ السابق</a>` : ''}
@@ -50,12 +51,11 @@ function renderText(el, d, cat, prev, next) {
   </div>
   <div class="dz-text">
     <div class="stack">
-      ${isEn() ? '<div class="notice info small no-tr">The detailed clinical text below is currently in Arabic. Tap <b>Explain it with AI</b> for a full English explanation.</div>' : ''}
-      <div class="card dz-lead"><span class="dz-big">${d.icon}</span><p style="margin:0">${esc(d.def)}</p></div>
-      ${sec('🧫 السبب وعوامل الخطورة', d.cause)}
-      ${sec('👁️ العلامات والأعراض', d.signs)}
-      ${sec('🔎 التشخيص', d.dx)}
-      ${sec('💉 العلاج', d.tx)}
+      <div class="card dz-lead"><span class="dz-big">${d.icon}</span><p style="margin:0">${esc(T(d, 'def'))}</p></div>
+      ${sec('🧫 السبب وعوامل الخطورة', T(d, 'cause'))}
+      ${sec('👁️ العلامات والأعراض', T(d, 'signs'))}
+      ${sec('🔎 التشخيص', T(d, 'dx'))}
+      ${sec('💉 العلاج', T(d, 'tx'))}
     </div>
     <div class="stack">
       ${caseCard(d)}

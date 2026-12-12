@@ -3,6 +3,7 @@ import { state, level, isTeacher, isAdmin, loadProfile } from '../state.js';
 import { esc, seededPick, loading, toast } from '../ui.js';
 import { DISEASES } from '../data/diseases.js';
 import { icon } from '../icons.js';
+import { T } from '../i18n/content.js';
 
 export const KINDS = {
   lecture:  { ar: 'محاضرة', ic: '📚', cls: 'acc' },
@@ -108,7 +109,7 @@ export async function render(el) {
       <a class="card" href="#/disease/${dod.id}" style="display:block;color:inherit">
         <div class="small muted">🧬 مرض اليوم</div>
         <h3 style="margin:6px 0">${dod.icon} ${esc(dod.ar)}</h3>
-        <p class="small muted clamp2" style="margin:0">${esc(dod.def)}</p>
+        <p class="small muted clamp2" style="margin:0">${esc(T(dod, 'def'))}</p>
       </a>
       <div class="card"><h3>🏆 صدارة طلاب الكلية</h3><div id="lb">${loading()}</div></div>
     </div>

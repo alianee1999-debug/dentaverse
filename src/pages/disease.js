@@ -8,6 +8,7 @@ import { addXP, isLogged } from '../state.js';
 import { REAL_MODELS, embedHtml } from './realistic.js';
 import { loadRealTooth, supportsReal } from '../three/realTooth.js';
 import { isEn } from '../prefs.js';
+import { T } from '../i18n/content.js';
 import { caseCard, wireCase } from './diseaseText.js';
 
 export async function render(el, { params }) {
@@ -24,7 +25,7 @@ export async function render(el, { params }) {
     <div>
       <a href="#/atlas?cat=${d.cat}" class="small">← ${cat.icon} ${esc(cat.ar)}</a>
       <h1 style="margin-top:6px">${d.icon} ${esc(d.ar)}</h1>
-      <p class="mono" style="direction:ltr;text-align:right">${esc(d.en)}</p>
+      <p class="mono dup-en" style="direction:ltr;text-align:right">${esc(d.en)}</p>
     </div>
     <div class="row">
       ${prev ? `<a class="btn sm" href="#/disease/${prev.id}">→ السابق</a>` : ''}
@@ -52,12 +53,11 @@ export async function render(el, { params }) {
     </div>
     <div class="stack">
       ${REAL_MODELS.some((m) => m.disease === d.id) ? `<div class="card" style="border-color:rgba(62,224,201,.4)"><div class="row between"><b>🔬 عينة حقيقية (micro-CT)</b><button class="btn sm primary" id="realBtn">اعرضها</button></div><div id="realBox"></div></div>` : ''}
-      ${isEn() ? '<div class="notice info small no-tr">The detailed clinical text below is currently in Arabic. Tap <b>Explain it with AI</b> for a full English explanation.</div>' : ''}
-      ${sec('📖 التعريف', d.def)}
-      ${sec('🧫 السبب وعوامل الخطورة', d.cause)}
-      ${sec('👁️ العلامات والأعراض', d.signs)}
-      ${sec('🔎 التشخيص', d.dx)}
-      ${sec('💉 العلاج', d.tx)}
+      ${sec('📖 التعريف', T(d, 'def'))}
+      ${sec('🧫 السبب وعوامل الخطورة', T(d, 'cause'))}
+      ${sec('👁️ العلامات والأعراض', T(d, 'signs'))}
+      ${sec('🔎 التشخيص', T(d, 'dx'))}
+      ${sec('💉 العلاج', T(d, 'tx'))}
       <div class="card"><div class="row">
         <a class="btn primary" href="#/tutor?q=${encodeURIComponent(isEn() ? `Explain ${d.en} in detail for my exams: pathogenesis, differential diagnosis and treatment.` : `اشرح لي ${d.ar} (${d.en}) بالتفصيل للامتحان: الآلية المرضية، التشخيص التفريقي، والعلاج`)}">✨ اشرحه لي بالذكاء الاصطناعي</a>
         <a class="btn" href="#/patient?topic=${encodeURIComponent(d.en)}">🧑‍⚕️ حالة مريض عن هذا المرض</a>
