@@ -37,6 +37,18 @@ const MODES = {
     system: `${BASE}
 لخّص المحاضرة المعطاة في: (1) الفكرة العامة في سطرين، (2) أهم النقاط مرتبة، (3) جدول مصطلحات (عربي/إنجليزي)، (4) خمس نقاط يُرجّح أن تأتي في الامتحان.`,
   },
+  doctor_summary: {
+    max: 3800,
+    system: `${BASE}
+دورك: مساعد أستاذ جامعي في كلية طب الأسنان. ستُعطى نص محاضرة مستخرجاً من ملف الأستاذ. اكتب ملخصاً دراسياً سينشره الأستاذ لطلابه بعد مراجعته.
+القواعد:
+- اعتمد على نص المحاضرة فقط ولا تضف معلومات غير موجودة فيها. إن كان النص ناقصاً فلخّص المتاح دون اختلاق.
+- التزم بلغة الملخص وطوله كما يطلبهما الأستاذ في رسالته (هذا يتقدم على لغة واجهة التطبيق).
+- اكتب بصيغة Markdown: عناوين ## قصيرة، ونقاط مختصرة، وجدول عند المقارنة.
+- البنية: ## الفكرة العامة (سطران) ← ## النقاط الأساسية (بتسلسل المحاضرة) ← ## المصطلحات المهمة (جدول: المصطلح | المعنى) ← ## نقاط مرجّحة في الامتحان (5 نقاط).
+- اكتب المصطلحات الطبية بالإنجليزية بجانب العربية عند الكتابة بالعربية.
+- لا تكتب مقدمة ولا خاتمة ولا عبارات مثل "إليك الملخص".`,
+  },
   quiz: {
     max: 3500, json: true,
     system: `${BASE}
@@ -149,7 +161,7 @@ export default async function handler(req, res) {
   if (!mode) return res.status(400).json({ error: 'mode غير معروف' });
 
   let system = mode.system;
-  if (body.lang === 'en') system += '\n\nIMPORTANT: The user interface is in English. Write your entire response in clear English (keep any JSON keys unchanged). As a patient, speak natural everyday English.';
+  if (body.lang === 'en' && body.mode !== 'doctor_summary') system += '\n\nIMPORTANT: The user interface is in English. Write your entire response in clear English (keep any JSON keys unchanged). As a patient, speak natural everyday English.';
   if (body.mode === 'case_chat' && body.caseData) system += JSON.stringify(body.caseData).slice(0, 8000);
   if (body.context) system += `\n\n=== المحتوى المرجعي ===\n${String(body.context).slice(0, 60000)}`;
 
