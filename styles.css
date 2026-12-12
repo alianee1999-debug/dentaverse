@@ -626,3 +626,33 @@ body{overscroll-behavior-y:none;text-rendering:optimizeLegibility}
 [data-mode=light] .qb-score{background:radial-gradient(closest-side,#fff 78%,transparent 79% 100%),conic-gradient(var(--accent) calc(var(--p)*1%),#e6ebf3 0)}
 
 html[lang=en] .dup-en{display:none}
+
+/* =====================================================================
+   الفك ثلاثي الأبعاد في الواجهة
+   ===================================================================== */
+.jaw-stage{background:
+  radial-gradient(60% 55% at 50% 45%,rgba(var(--acc-rgb),.16),transparent 70%),
+  radial-gradient(40% 35% at 70% 25%,rgba(var(--acc2-rgb),.14),transparent 70%);
+  border:1px solid rgba(255,255,255,.06);isolation:isolate}
+.jaw-stage canvas{position:relative;z-index:1;opacity:0;transform:scale(.96);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.jaw-stage.ready canvas{opacity:1;transform:none}
+.jaw-glow{position:absolute;inset:18% 20%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--acc-rgb),.35),transparent);filter:blur(30px);animation:jawPulse 6s ease-in-out infinite;z-index:0}
+@keyframes jawPulse{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:.9;transform:scale(1.05)}}
+.jaw-floor{position:absolute;left:22%;right:22%;bottom:13%;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(6px);z-index:0}
+.jaw-load{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:.88rem;transition:opacity .5s}
+.jaw-stage.ready .jaw-load{opacity:0;pointer-events:none}
+.jaw-ring{position:relative;width:64px;height:64px;display:grid;place-items:center;color:var(--accent)}
+.jaw-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.jaw-ring circle{fill:none;stroke-width:2.5;stroke:rgba(255,255,255,.08)}
+.jaw-ring #jawPct{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:92;transition:stroke-dashoffset .3s;animation:jawSpin 1.4s linear infinite;transform-origin:center}
+@keyframes jawSpin{to{transform:rotate(360deg)}}
+.jaw-chips{position:absolute;top:14px;inset-inline:14px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;opacity:0;transform:translateY(-6px);transition:all .6s .4s}
+.jaw-stage.ready .jaw-chips{opacity:1;transform:none}
+.glass-chip{font-size:.75rem;padding:6px 12px;border-radius:99px;background:rgba(15,22,38,.55);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text)}
+.jaw-stage .hint{z-index:3;text-decoration:none;color:var(--muted);transition:color .2s}
+.jaw-stage .hint:hover{color:var(--accent)}
+[data-mode=light] .jaw-stage{border-color:#e6ebf3}
+[data-mode=light] .glass-chip{background:rgba(255,255,255,.7);border-color:#e1e7f0}
+[data-mode=light] .jaw-floor{background:radial-gradient(closest-side,rgba(30,40,70,.25),transparent)}
+@media (max-width:900px){.hero-3d.jaw-stage{height:340px}}
+@media (prefers-reduced-motion:reduce){.jaw-glow{animation:none}}

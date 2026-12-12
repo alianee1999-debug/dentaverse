@@ -1,5 +1,5 @@
 // DentaVerse Service Worker — يجعل التطبيق قابلاً للتثبيت وأسرع في الزيارات التالية
-const VERSION = 'dv-v5';
+const VERSION = 'dv-v6';
 const SHELL = ['/', '/index.html', '/styles.css', '/manifest.json', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
