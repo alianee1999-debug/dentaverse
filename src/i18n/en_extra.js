@@ -1,5 +1,8 @@
 // English dictionary — additions (new screens, tooth data, 3D models, categories, universities)
 export const EXTRA = {
+  '⏸️ إيقاف الحركة': '⏸️ Pause motion',
+  '▶️ تشغيل الحركة': '▶️ Play motion',
+  '👆 اضغط على أي جزء لمعرفة اسمه. اسحب للتدوير وقرّب بإصبعين.': '👆 Tap any part to identify it. Drag to rotate, pinch to zoom.',
   // ---------- Categories ----------
   'أمراض اللب وما حول الذروة': 'Pulp & periapical diseases', 'رضوض الأسنان': 'Dental trauma', 'العدوى والتهابات العظم': 'Infections & osteitis',
   'الأكياس الفكية': 'Jaw cysts', 'الأورام والضخامات': 'Tumours & growths', 'الآفات الليفية العظمية': 'Fibro-osseous lesions',
@@ -209,6 +212,7 @@ export const EXTRA_PATTERNS = (EN) => [
   [/^الإجابة: ([\s\S]+)$/, (_, x) => `Answer: ${x}`],
   [/^أقصى عمق سبر (\d+) ملم$/, (_, n) => `Max probing depth ${n} mm`],
   [/^(\d+) مرضاً بالتعريف والتشخيص والعلاج، مع حالة سريرية لكل مرض، ومجسّمات ثلاثية الأبعاد لأمراض السن واللثة\.?$/, (_, n) => `${n} diseases with definition, diagnosis and treatment, a clinical case for each, and 3D models for tooth and gum diseases`],
+  [/^(\d+) مرضاً بالتعريف والتشخيص والعلاج، مع حالة سريرية ومجسّم ثلاثي الأبعاد لكل مرض\.?$/, (_, n) => `${n} diseases with definition, diagnosis and treatment, plus a clinical case and a 3D model for each`],
   [/^(.+) · النتيجة (\d+)$/, (_, t, n) => `${EN[t] || t} · Score ${n}`],
   [/^— (.+) · عبر$/, (_, by) => `— ${by} · via`],
   [/^عينة micro-CT عالية الدقة \(([^)]+) مثلث\): اضغط زر التشغيل ▶ داخل العارض لتحميلها — قد تستغرق 20–60 ثانية على الهاتف\.$/, (_, n) => `High-resolution micro-CT specimen (${n} triangles): press ▶ in the viewer to load it — may take 20–60 seconds on a phone.`],
