@@ -136,6 +136,12 @@ export const EXTRA = {
   'الفكّان — CBCT واقعي': 'Jaws — realistic CBCT', 'القوس السني — مبسّط': 'Dental arch — simplified', 'حجر الزاوية': 'cornerstone',
   'جارٍ تحميل الفك ثلاثي الأبعاد…': 'Loading the 3D jaw…', '32 سناً بترقيم FDI': '32 teeth · FDI numbering', 'فكّان متحركان': 'Moving jaws',
   'اضغط لفتح الفك التفاعلي': 'Tap to open the interactive jaw', 'اسحب للتدوير · افتح الفك التفاعلي': 'Drag to rotate · open the interactive jaw',
+  'اختر جامعتك من القائمة': 'Choose your university from the list', '— المحافظة —': '— Governorate —', 'المحافظة': 'Governorate', 'بلا محافظة': 'no governorate',
+  'المحافظة تحدد مكان الجامعة على خارطة الطلاب والأساتذة.': 'The governorate sets where the university appears on the students’ and teachers’ map.',
+  'اختر المحافظة لتظهر الجامعة على الخارطة': 'Choose the governorate so the university appears on the map', 'شغّل supabase/migration_v5.sql أولاً': 'Run supabase/migration_v5.sql first',
+  'دهوك': 'Duhok', 'أربيل': 'Erbil', 'المثنى': 'Muthanna', 'السليمانية': 'Sulaymaniyah', 'ديالى': 'Diyala', 'واسط': 'Wasit', 'ميسان': 'Maysan',
+  'الأنبار': 'Anbar', 'نينوى': 'Nineveh', 'صلاح الدين': 'Salah al-Din', 'بابل': 'Babylon', 'القادسية': 'Qadisiyyah', 'ذي قار': 'Dhi Qar',
+  'الكوفة': 'Kufa', 'الفلوجة': 'Fallujah', 'سامراء': 'Samarra', 'السماوة': 'Samawah',
   // ---------- Levels ----------
   'طالب مبتدئ': 'Beginner student', 'مستكشف الفم': 'Mouth explorer', 'خبير اللثة': 'Perio expert', 'جرّاح المستقبل': 'Future surgeon', 'أستاذ الابتسامة': 'Smile master', 'أسطورة DentaVerse': 'DentaVerse legend',
   // ---------- Perio diagnosis ----------
