@@ -12,6 +12,8 @@ const FILES = {
   caries: () => import('./qx_caries.js'),
   trauma: () => import('./qx_trauma.js'),
   infect: () => import('./qx_infect.js'),
+  cyst: () => import('./qx_cyst.js'),
+  tumor: () => import('./qx_tumor.js'),
 };
 export const QX = {};
 const done = new Map();
