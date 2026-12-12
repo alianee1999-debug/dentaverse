@@ -18,7 +18,9 @@ export default async function handler(req, res) {
   // 1) من يطلب؟
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return res.status(401).json({ error: 'يجب تسجيل الدخول' });
-  const who = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${token}` } });
+  let who;
+  try { who = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${token}` } }); }
+  catch { return res.status(502).json({ error: 'تعذر الاتصال بالخادم' }); }
   if (!who.ok) return res.status(401).json({ error: 'جلسة غير صالحة' });
   const me = await who.json();
 
@@ -28,12 +30,15 @@ export default async function handler(req, res) {
   const rows = pr.ok ? await pr.json() : [];
   if (!(rows[0]?.role === 'admin' && rows[0]?.status === 'active')) return res.status(403).json({ error: 'للأدمن فقط' });
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body;
+  try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}; }
+  catch { return res.status(400).json({ error: 'طلب غير صالح' }); }
   if (body.action === 'reset_password') {
     const uid = String(body.user_id || '');
     const pw = String(body.password || '');
     if (!/^[0-9a-f-]{36}$/i.test(uid)) return res.status(400).json({ error: 'مستخدم غير صالح' });
-    if (pw.length < 8) return res.status(400).json({ error: 'كلمة المرور 8 أحرف على الأقل' });
+    if (uid === me.id) return res.status(400).json({ error: 'غيّر كلمة مرورك من الإعدادات' });
+    if (pw.length < 8 || pw.length > 72) return res.status(400).json({ error: 'كلمة المرور 8 أحرف على الأقل' });
     const r = await fetch(`${URL_}/auth/v1/admin/users/${uid}`, { method: 'PUT', headers: S, body: JSON.stringify({ password: pw }) });
     if (!r.ok) { const e = await r.json().catch(() => ({})); return res.status(502).json({ error: e.msg || e.message || 'تعذر تغيير كلمة المرور' }); }
     return res.status(200).json({ ok: true });

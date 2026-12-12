@@ -133,8 +133,18 @@ export default async function handler(req, res) {
   }
   if (rateLimited(user.id)) return res.status(429).json({ error: 'طلبات كثيرة، انتظر دقيقة' });
 
+  // الحسابات الموقوفة أو المعلقة لا تستخدم الذكاء الاصطناعي (يحتاج migration_v4.sql؛ بدونه يُتجاوز الفحص)
+  try {
+    const st = await fetch(`${SUPABASE_URL}/rest/v1/rpc/my_status`, {
+      method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: '{}',
+    });
+    if (st.ok) { const v = await st.json(); if (v !== 'active') return res.status(403).json({ error: 'حسابك غير مفعّل' }); }
+  } catch { /* فحص اختياري */ }
+
   // 2) بناء الطلب
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body;
+  try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}; }
+  catch { return res.status(400).json({ error: 'طلب غير صالح' }); }
   const mode = MODES[body.mode];
   if (!mode) return res.status(400).json({ error: 'mode غير معروف' });
 
@@ -144,10 +154,11 @@ export default async function handler(req, res) {
   if (body.context) system += `\n\n=== المحتوى المرجعي ===\n${String(body.context).slice(0, 60000)}`;
 
   const messages = (Array.isArray(body.messages) ? body.messages : [])
+    .filter((m) => m && typeof m === 'object')
     .slice(-30)
     .map((m) => {
       const role = m.role === 'assistant' ? 'assistant' : 'user';
-      if (m.image && role === 'user') {
+      if (m.image && role === 'user' && String(m.image).length < 6_000_000) {
         const match = /^data:(image\/(png|jpeg|webp|gif));base64,(.+)$/.exec(m.image);
         if (match) {
           return { role, content: [
