@@ -71,6 +71,7 @@ export class Viewer {
     this.clock = new THREE.Clock();
     this._loop = () => {
       this.raf = requestAnimationFrame(this._loop);
+      if (this.paused) return;   // لا نرسم عندما يكون المجسّم خارج الشاشة (يوفر البطارية)
       const t = this.clock.getElapsedTime();
       this.anims.forEach((f) => f(t));
       this.controls.update();
