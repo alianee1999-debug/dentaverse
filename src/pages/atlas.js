@@ -6,7 +6,7 @@ export async function render(el, { query }) {
   let cat = query.cat || 'all', q = '';
   el.innerHTML = `
   <div class="page-head">
-    <div><h1>🧬 أطلس أمراض الأسنان واللثة</h1><p>${DISEASES.length} مرضاً بالتعريف والتشخيص والعلاج، مع حالة سريرية لكل مرض، ومجسّمات ثلاثية الأبعاد لأمراض السن واللثة.</p></div>
+    <div><h1>🧬 أطلس أمراض الأسنان واللثة</h1><p>${DISEASES.length} مرضاً بالتعريف والتشخيص والعلاج، مع حالة سريرية ومجسّم ثلاثي الأبعاد لكل مرض.</p></div>
     <input class="input" id="q" placeholder="ابحث بالعربية أو الإنجليزية… (مثلاً: pulpitis، انحسار)" style="max-width:380px"/>
   </div>
   <a href="#/qbank" class="card qb-banner"><span class="kp-ic">🧠</span><span><b>بنك الأسئلة والحالات السريرية</b><small>اختبر نفسك في كل الأمراض — MCQ وحالات مع شرح فوري</small></span><span class="badge acc">ابدأ ←</span></a>
@@ -25,7 +25,7 @@ export async function render(el, { query }) {
     const items = DISEASES.filter((d) => (cat === 'all' || d.cat === cat) && (!q || `${d.ar} ${d.en} ${d.def} ${T(d, 'def')}`.toLowerCase().includes(q)));
     el.querySelector('#list').innerHTML = items.length ? items.map((d) => `
       <div class="card dz-card" data-id="${d.id}">
-        <div class="row between"><span class="ic">${d.icon}</span>${d.stages ? `<span class="badge acc">${d.stages.length} مراحل</span>` : d.no3d ? '<span class="badge">🧑‍⚕️ حالة</span>' : '<span class="badge">3D</span>'}</div>
+        <div class="row between"><span class="ic">${d.icon}</span>${d.stages ? `<span class="badge acc">${d.stages.length} مراحل</span>` : '<span class="badge">3D</span>'}</div>
         <h3 style="margin:0">${esc(d.ar)}</h3>
         <div class="en mono dup-en">${esc(d.en)}</div>
         <p class="small muted" style="margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(T(d, 'def'))}</p>
