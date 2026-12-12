@@ -1,6 +1,7 @@
 // English UI dictionary — keys are the exact Arabic UI strings
 import { DISEASES } from '../data/diseases.js';
 import { TEETH, PARTS } from '../data/teeth.js';
+import { EXTRA, EXTRA_PATTERNS } from './en_extra.js';
 
 const UI = {
   // ---------- Shell / navigation ----------
@@ -210,7 +211,7 @@ const CATS = {
   'الشذوذات التطورية': 'Developmental anomalies', 'آفات الغشاء المخاطي اللثوي': 'Gingival mucosal lesions', 'أمراض ما حول الغرسات': 'Peri-implant diseases',
 };
 
-export const EN = { ...UI, ...SUBJECTS, ...CATS };
+export const EN = { ...UI, ...SUBJECTS, ...CATS, ...EXTRA };
 DISEASES.forEach((d) => { EN[d.ar] = d.en; });
 Object.values(TEETH).forEach((t) => { EN[t.ar] = t.en; });
 Object.values(PARTS).forEach((p) => { EN[p.ar] = p.en; });
@@ -229,7 +230,7 @@ export const PATTERNS = [
   [/^(\d+) سؤال$/, (_, n) => `${n} questions`],
   [/^(\d+) مراحل$/, (_, n) => `${n} stages`],
   [/^الكل · (\d+)$/, (_, n) => `All · ${n}`],
-  [/^(.+) · (\d+)$/, (_, a, n) => (EN[a] ? `${EN[a]} · ${n}` : null) || `${a} · ${n}`],
+  [/^(.+) · (\d+)$/, (_, a, n) => (EN[a] ? `${EN[a]} · ${n}` : null)],
   [/^أطلس (\d+) مرضاً بالمجسّم$/, (_, n) => `An atlas of ${n} conditions in 3D`],
   [/^(\d+) حالة، كل منها بمجسّم ثلاثي الأبعاد تفاعلي، ومراحل تطور، وتشخيص وعلاج\.$/, (_, n) => `${n} conditions, each with an interactive 3D model, progression stages, diagnosis and treatment.`],
   [/^الجولة (\d)\/5$/, (_, n) => `Round ${n}/5`],
@@ -246,5 +247,6 @@ export const PATTERNS = [
   [/^(\d+) مستخدم$/, (_, n) => `${n} users`],
   [/^الرحى|^القاطع|^الناب|^الضاحك/, null],
 ];
+PATTERNS.splice(PATTERNS.length - 1, 0, ...EXTRA_PATTERNS(EN));
 // remove no-op guard entries
 for (let i = PATTERNS.length - 1; i >= 0; i--) if (!PATTERNS[i][1]) PATTERNS.splice(i, 1);
