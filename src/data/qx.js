@@ -9,6 +9,9 @@ const FILES = {
   perio: () => import('./qx_perio.js'),
   implant: () => import('./qx_implant.js'),
   pulp: () => import('./qx_pulp.js'),
+  caries: () => import('./qx_caries.js'),
+  trauma: () => import('./qx_trauma.js'),
+  infect: () => import('./qx_infect.js'),
 };
 export const QX = {};
 const done = new Map();
