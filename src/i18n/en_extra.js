@@ -172,6 +172,7 @@ export const EXTRA = {
   'نُسخ الملخص ✓': 'Summary copied ✓', 'تعذر النسخ': 'Could not copy', 'إن لم تظهر الشرائح، استخدم زر «تحميل الملف».': 'If the slides do not appear, use “Download file”.',
   'جارٍ قراءة ملف المحاضرة…': 'Reading the lecture file…', 'تعذر قراءة الملف، سنعتمد على الوصف والملخص': 'Could not read the file; using the description and summary',
   'تعذر قراءة الملف، سيُستخدم الوصف': 'Could not read the file; the description will be used', 'تحميل الملف': 'Download file', 'شريحة': 'slide', 'صفحة': 'page',
+  'ملخص جديد': 'New summary',
   // ---------- Levels ----------
   'طالب مبتدئ': 'Beginner student', 'مستكشف الفم': 'Mouth explorer', 'خبير اللثة': 'Perio expert', 'جرّاح المستقبل': 'Future surgeon', 'أستاذ الابتسامة': 'Smile master', 'أسطورة DentaVerse': 'DentaVerse legend',
   // ---------- Perio diagnosis ----------
@@ -187,6 +188,7 @@ export const EXTRA = {
 
 export const EXTRA_PATTERNS = (EN) => [
   [/^الملف ([\d.]+ [KM]B) أكبر من (\d+) ميغابايت\..*$/, (_, a, b) => `The file is ${a}, larger than ${b} MB. Compress it (e.g. save the PowerPoint as PDF), or upload the video to YouTube and paste its link.`],
+  [/^أُضيف الملخص (.+)$/, (_, t) => `Summary added ${EN[t] || t}`],
   [/^(\d+) كلمة$/, (_, n) => `${n} words`],
   [/^جارٍ رفع (\w+)…$/, (_, t) => `Uploading ${t}…`],
   [/^([\d.]+ [KM]B) من ([\d.]+ [KM]B)$/, (_, a, b) => `${a} of ${b}`],
