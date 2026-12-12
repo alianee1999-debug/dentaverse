@@ -2,6 +2,7 @@ import { isLogged } from '../state.js';
 import { CONFIG } from '../config.js';
 import { DISEASES } from '../data/diseases.js';
 import { icon } from '../icons.js';
+import { go } from '../ui.js';
 
 const FEATURES = [
   ['tooth', 'تشريح ثلاثي الأبعاد طبقة بطبقة', 'كل سن من الـ 32 بطبقاتها الحقيقية: مينا، عاج، لب، ملاط، رباط، لثة وعظم — مع مِشرط افتراضي لمقاطع عرضية حية.', 'anatomy'],
@@ -41,10 +42,14 @@ export async function render(el) {
           <div><b>AI</b><span>Gemini · Groq</span></div>
         </div>
       </div>
-      <div class="hero-3d" id="hero3d">
-        <div class="hero-poster" id="poster"><img src="/icon-512.png" alt=""/>
-          <button class="btn" id="play3d">${icon('tooth', 18)} شغّل المجسّم ثلاثي الأبعاد</button></div>
-        <div class="hint">اسحب للتدوير</div></div>
+      <div class="hero-3d jaw-stage" id="hero3d">
+        <div class="jaw-glow"></div>
+        <div class="jaw-load" id="poster"><div class="jaw-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle id="jawPct" cx="22" cy="22" r="19" pathLength="100"/></svg>${icon('tooth', 22)}</div>
+          <span id="jawTxt">جارٍ تحميل الفك ثلاثي الأبعاد…</span>
+          <button class="btn sm" id="play3d" hidden>${icon('tooth', 16)} شغّل المجسّم ثلاثي الأبعاد</button></div>
+        <div class="jaw-chips"><span class="glass-chip">🦷 32 سناً بترقيم FDI</span><span class="glass-chip">↕ فكّان متحركان</span></div>
+        <div class="jaw-floor"></div>
+        <a class="hint" href="#/realistic">${matchMedia('(pointer: coarse)').matches ? 'اضغط لفتح الفك التفاعلي' : 'اسحب للتدوير · افتح الفك التفاعلي'} ←</a></div>
     </section>
     <section class="features">
       <div class="sec-head"><span class="eyebrow">الميزات</span><h2>أفكار لم تُطرق من قبل في تعليم طب الأسنان</h2></div>
@@ -73,32 +78,35 @@ export async function render(el) {
     document.body.appendChild(d);
   }
 
-  // المجسّم ثلاثي الأبعاد ثقيل: لا نحمّل مكتبته إلا عند الحاجة
-  // على الكمبيوتر يبدأ تلقائياً بعد ظهور الصفحة، وعلى الهاتف بضغطة زر فقط
+  // الفك ثلاثي الأبعاد: يبدأ تلقائياً بعد ظهور الصفحة (ملف خفيف ~1.8 ميغابايت)
+  // ويتوقف رسمه عندما يخرج من الشاشة. في وضع توفير البيانات يبدأ بضغطة زر فقط.
   const box = el.querySelector('#hero3d');
-  let viewer = null, alive = true;
+  let viewer = null, alive = true, io = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   async function start3d() {
-    const btn = el.querySelector('#play3d');
-    if (btn) btn.innerHTML = '<span class="spinner"></span>';
+    const btn = el.querySelector('#play3d'); if (btn) btn.hidden = true;
+    const pct = el.querySelector('#jawPct'), txt = el.querySelector('#jawTxt');
+    if (txt) txt.hidden = false;
     try {
-      const [{ Viewer }, { buildSpecimen }] = await Promise.all([import('../three/viewer.js'), import('../three/tooth.js')]);
+      const { mountHeroJaw } = await import('../three/heroJaw.js');
       if (!alive) return;
-      el.querySelector('#poster')?.remove();
-      viewer = new Viewer(box, { autoRotate: true, distance: 42 });
-      viewer.controls.enableZoom = false;
-      if (viewer.mobile) viewer.renderer.domElement.style.touchAction = 'pan-y';
-      viewer.controls.enabled = !viewer.mobile;
-      const spec = buildSpecimen('L6', { caries: 3, pulp: 'hyperemic' });
-      viewer.set(spec);
-      viewer.setClip('z', 0.05);
-      viewer.frame(spec, 1.25);
+      viewer = await mountHeroJaw(box, { still: reduce, onProgress: (f) => pct?.style.setProperty('stroke-dashoffset', String(100 - f * 100)) });
+      if (!alive) { viewer.dispose(); return; }
+      box.classList.add('ready');
+      setTimeout(() => el.querySelector('#poster')?.remove(), 600);
+      if (viewer.mobile) viewer.renderer.domElement.addEventListener('click', () => go('realistic'));
+      io = new IntersectionObserver(([e]) => { if (viewer) viewer.paused = !e.isIntersecting; });
+      io.observe(box);
     } catch (e) {
       console.error(e);
-      if (btn) btn.textContent = 'تعذر تشغيل المجسّم';
+      if (txt) txt.textContent = 'تعذر تشغيل المجسّم';
+      if (btn) btn.hidden = false;
     }
   }
   el.querySelector('#play3d').onclick = start3d;
-  const phone = matchMedia('(pointer: coarse)').matches || innerWidth < 900;
-  const t = phone ? 0 : setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start3d) : start3d()), 1200);
-  return () => { alive = false; clearTimeout(t); viewer?.dispose(); };
+  const saveData = navigator.connection?.saveData;
+  let t = 0;
+  if (saveData) { el.querySelector('#jawTxt').hidden = true; el.querySelector('#play3d').hidden = false; }
+  else t = setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start3d, { timeout: 1500 }) : start3d()), 350);
+  return () => { alive = false; clearTimeout(t); io?.disconnect(); viewer?.dispose(); };
 }
