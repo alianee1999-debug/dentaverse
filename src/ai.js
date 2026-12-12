@@ -18,17 +18,8 @@ export async function ai(mode, { messages = [], context, caseData } = {}) {
   return j;
 }
 
-// استخراج نص PDF في المتصفح (للمحاضرات)
-export async function pdfText(url, maxPages = 60) {
-  const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
-  const doc = await pdfjs.getDocument(url).promise;
-  let text = '';
-  for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
-    const p = await doc.getPage(i);
-    const c = await p.getTextContent();
-    text += `\n--- صفحة ${i} ---\n` + c.items.map((it) => it.str).join(' ');
-    if (text.length > 60000) break;
-  }
-  return text;
+// استخراج نص PDF (للتوافق مع الصفحات القديمة) — يعيد النص فقط
+export async function pdfText(url) {
+  const { extractText } = await import('./lectureText.js');
+  return (await extractText(url, 'pdf')).text;
 }
