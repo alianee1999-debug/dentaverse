@@ -1,6 +1,16 @@
 // English dictionary — additions (new screens, tooth data, 3D models, categories, universities)
 export const EXTRA = {
-  'المواد الأساسية': 'Basic Sciences',
+  'المواد الأساسية': 'Basic Sciences', '👏 جيد': '👏 Good', '🏆 ممتاز!': '🏆 Excellent!',
+  'بطاقات المراجعة الجاهزة': 'Ready-made review cards', 'بطاقات جاهزة': 'Ready cards', 'بطاقات': 'Cards', '🗂️ بطاقات': '🗂️ Cards',
+  '🗂️ بطاقات جاهزة لكل مرض': '🗂️ Ready cards for every disease', 'البطاقات الذكية': 'Smart flashcards',
+  'بطاقات لكل مرض في الأطلس: التعريف، الأسباب، العلامات، التشخيص، العلاج، وأهم الأسئلة. اقلب البطاقة وقيّم نفسك.': 'Cards for every atlas disease: definition, causes, signs, diagnosis, treatment and key questions. Flip each card and rate yourself.',
+  'بطاقة درستها': 'cards studied', 'متقنة ⭐': 'mastered ⭐', 'راجع بطاقاتك الصعبة': 'Review your hard cards',
+  'بطاقة تحتاج مراجعة': 'cards need review', 'ابدأ ←': 'Start →', '← بطاقات المراجعة الجاهزة': '← Ready-made review cards',
+  '▶️ ادرس 20 بطاقة من القسم': '▶️ Study 20 cards from this section', '✕ إنهاء': '✕ Quit', 'انقر البطاقة لقلبها': 'Tap the card to flip it',
+  '😵 لم أعرفها': "😵 Didn't know", '🤔 تقريباً': '🤔 Almost', '😎 عرفتها': '😎 Knew it',
+  '➕ انسخها إلى بطاقاتي (تكرار متباعد)': '➕ Copy to my cards (spaced repetition)', '📚 استمر بالمراجعة': '📚 Keep reviewing',
+  'البطاقات التي لم تعرفها ستظهر في "راجع بطاقاتك الصعبة".': 'Cards you missed will appear in "Review your hard cards".',
+  '🔁 مرة أخرى': '🔁 Again', '↩︎ رجوع': '↩︎ Back', '🔁 بطاقاتي الصعبة': '🔁 My hard cards',
   'صعب (بورد)': 'Hard (board)', 'لا توجد أسئلة بهذه الإعدادات': 'No questions for these settings',
   '⏸️ إيقاف الحركة': '⏸️ Pause motion',
   '▶️ تشغيل الحركة': '▶️ Play motion',
@@ -192,6 +202,8 @@ export const EXTRA = {
 };
 
 export const EXTRA_PATTERNS = (EN) => [
+  [/^(\d+) مرضاً$/, (_, n) => `${n} diseases`],
+  [/^(\d+) بطاقة تحتاج مراجعة$/, (_, n) => `${n} cards need review`],
   [/^الملف ([\d.]+ [KM]B) أكبر من (\d+) ميغابايت\..*$/, (_, a, b) => `The file is ${a}, larger than ${b} MB. Compress it (e.g. save the PowerPoint as PDF), or upload the video to YouTube and paste its link.`],
   [/^أُضيف الملخص (.+)$/, (_, t) => `Summary added ${EN[t] || t}`],
   [/^(\d+) كلمة$/, (_, n) => `${n} words`],
