@@ -59,7 +59,7 @@ export async function render(el) {
   const hour = new Date().getHours();
   let uni = p.university_id || null;
 
-  const { data: unis } = await sb.from('universities').select('id,name').order('name');
+  const { data: unis } = await sb.from('universities').select('*').order('name');
   const uniName = (id) => (unis || []).find((u) => u.id === id)?.name || '';
 
   const R = 26, C = 2 * Math.PI * R;
@@ -84,6 +84,8 @@ export async function render(el) {
     <h3>🏛️ اختر جامعتك لتظهر لك محاضرات أساتذتها</h3>
     <div class="row"><select id="setUni" style="flex:1;min-width:200px"><option value="">— اختر —</option>${(unis || []).map((u) => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
     <button class="btn primary" id="saveUni">حفظ</button></div></div>` : ''}
+
+  <section class="card" id="uniMap"></section>
 
   <section class="stories-wrap">
     <div class="row between" style="margin-bottom:8px"><h3 style="margin:0">أساتذة الكلية</h3><span class="small dim" id="storyHint"></span></div>
@@ -116,13 +118,22 @@ export async function render(el) {
   </div>`;
   if (innerWidth < 1000) el.querySelector('#dg').style.gridTemplateColumns = '1fr';
 
+  // خارطة الجامعة (تُحمَّل بعد الرسم الأول حتى لا تؤخر الصفحة)
+  let map = null;
+  const drawMap = async () => {
+    const { mountUniMap } = await import('./uniMap.js');
+    map?.destroy(); const box = el.querySelector('#uniMap'); if (!box) return;
+    map = mountUniMap(box, { unis, uni });
+  };
+  drawMap();
+
   el.querySelector('#saveUni')?.addEventListener('click', async () => {
     const v = el.querySelector('#setUni').value; if (!v) return;
     const { error } = await sb.from('profiles').update({ university_id: v }).eq('id', p.id);
     if (error) return toast(error.message, 'err');
     await loadProfile(); toast('تم الحفظ ✓', 'ok'); render(el);
   });
-  el.querySelector('#uniPick')?.addEventListener('change', (e) => { uni = e.target.value || null; el.querySelector('#uniLine').textContent = uni ? `🏛️ ${uniName(uni)}` : ''; loadAll(); });
+  el.querySelector('#uniPick')?.addEventListener('change', (e) => { uni = e.target.value || null; el.querySelector('#uniLine').textContent = uni ? `🏛️ ${uniName(uni)}` : ''; loadAll(); drawMap(); });
 
   let kind = '';
   el.querySelectorAll('#kindSeg button').forEach((b) => (b.onclick = () => { kind = b.dataset.k; el.querySelectorAll('#kindSeg button').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('#feed').innerHTML = skelPosts(2); loadFeed(); }));
@@ -174,4 +185,5 @@ export async function render(el) {
   }
   function loadAll() { loadStories(); loadFeed(); loadSide(); }
   loadAll();
+  return () => map?.destroy();
 }

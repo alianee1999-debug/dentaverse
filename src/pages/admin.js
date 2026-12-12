@@ -1,5 +1,6 @@
 import { sb } from '../supabase.js';
 import { state } from '../state.js';
+import { MAP } from '../data/iraqMap.js';
 import { esc, toast, fmtDate, loading } from '../ui.js';
 
 const TABS = [['codes', '🔑 مولّد الأكواد'], ['users', '👥 المستخدمون'], ['unis', '🏛️ الجامعات'], ['posts', '📚 المنشورات']];
@@ -152,16 +153,31 @@ export async function render(el, { query }) {
 
   // ---------------- الجامعات ----------------
   async function unisTab() {
+    const govName = (id) => MAP.govs.find((g) => g.id === id)?.ar || id;
+    const govOpts = MAP.govs.map((g) => `<option value="${g.id}">${g.ar}</option>`).join('');
+    const reload = async () => { unis = (await sb.from('universities').select('*').order('name')).data || []; };
+    await reload();
     const draw = () => {
       body.innerHTML = `<div class="card" style="max-width:720px">
-        <div class="row"><input class="input" id="nu" placeholder="اسم الجامعة / الكلية الجديدة" style="flex:2"/><input class="input" id="nc" placeholder="المدينة" style="flex:1"/><button class="btn primary" id="add">إضافة</button></div>
-        <div style="margin-top:12px">${unis.map((u) => `<div class="lb-row"><span style="flex:1">${esc(u.name)}</span><button class="btn sm danger" data-del="${u.id}">حذف</button></div>`).join('')}</div></div>`;
+        <div class="row"><input class="input" id="nu" placeholder="اسم الجامعة / الكلية الجديدة" style="flex:2;min-width:200px"/><input class="input" id="nc" placeholder="المدينة" style="flex:1;min-width:110px"/>
+          <select id="ng" style="flex:1;min-width:130px"><option value="">— المحافظة —</option>${govOpts}</select><button class="btn primary" id="add">إضافة</button></div>
+        <p class="small muted" style="margin:8px 0 0">المحافظة تحدد مكان الجامعة على خارطة الطلاب والأساتذة.</p>
+        <div style="margin-top:12px">${unis.map((u) => `<div class="lb-row"><span style="flex:1">${esc(u.name)}<br/><span class="small dim">${esc(u.city || '')}${u.gov ? ' · ' + esc(govName(u.gov)) : ' · <b style="color:var(--warn)">بلا محافظة</b>'}</span></span>
+          <select class="uni-gov" data-id="${u.id}" style="width:auto;max-width:140px;padding:6px 8px;font-size:.8rem"><option value="">المحافظة</option>${MAP.govs.map((g) => `<option value="${g.id}" ${g.id === u.gov ? 'selected' : ''}>${g.ar}</option>`).join('')}</select>
+          <button class="btn sm danger" data-del="${u.id}">حذف</button></div>`).join('')}</div></div>`;
       body.querySelector('#add').onclick = async () => {
         const name = body.querySelector('#nu').value.trim(); if (!name) return;
-        const { error } = await sb.from('universities').insert({ name, city: body.querySelector('#nc').value.trim() || null });
-        if (error) return toast(error.message, 'err');
-        unis = (await sb.from('universities').select('id,name').order('name')).data || []; toast('تمت الإضافة ✓', 'ok'); draw();
+        const gov = body.querySelector('#ng').value || null;
+        if (!gov) return toast('اختر المحافظة لتظهر الجامعة على الخارطة', 'err');
+        const { error } = await sb.from('universities').insert({ name, city: body.querySelector('#nc').value.trim() || null, gov });
+        if (error) return toast(/gov/.test(error.message) ? 'شغّل supabase/migration_v5.sql أولاً' : error.message, 'err');
+        await reload(); toast('تمت الإضافة ✓', 'ok'); draw();
       };
+      body.querySelectorAll('.uni-gov').forEach((sel) => (sel.onchange = async () => {
+        const { error } = await sb.from('universities').update({ gov: sel.value || null }).eq('id', sel.dataset.id);
+        if (error) return toast(/gov/.test(error.message) ? 'شغّل supabase/migration_v5.sql أولاً' : error.message, 'err');
+        await reload(); toast('تم الحفظ ✓', 'ok'); draw();
+      }));
       body.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
         if (!confirm('حذف هذه الجامعة؟ سيبقى طلابها بلا جامعة.')) return;
         const { error } = await sb.from('universities').delete().eq('id', b.dataset.del);

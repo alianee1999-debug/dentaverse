@@ -105,6 +105,7 @@ export async function render(el, { mode }) {
       const m = err.message || '';
       fail(m.includes('Invalid login') ? 'رقم الموبايل أو كلمة المرور غير صحيحة'
         : m.includes('registered') ? 'هذا الرقم مسجل مسبقاً — سجّل الدخول'
+        : m.includes('UNIVERSITY_REQUIRED') ? 'اختر جامعتك من القائمة'
         : m.includes('INVALID_INVITE_CODE') || m.includes('Database error') ? 'تعذر إنشاء الحساب: الكود غير صالح أو الرقم مستخدم'
         : m);
     }
