@@ -2,14 +2,14 @@
 import { sb } from '../supabase.js';
 import { state } from '../state.js';
 import { esc, loading, go } from '../ui.js';
-import { avatarHtml, postCard, KINDS } from './dashboard.js';
+import { avatarHtml, postCard, KINDS, lectureFeed } from './dashboard.js';
 
 export async function render(el, { params }) {
   const id = params[0];
   el.innerHTML = loading();
   const [{ data: t }, { data: posts, error }] = await Promise.all([
     sb.from('profiles').select('id,full_name,department,avatar_url,role,university_id').eq('id', id).maybeSingle(),
-    sb.from('lectures').select('id,title,description,subject,stage,kind,file_type,video_url,created_at,profiles(full_name,avatar_url)').eq('teacher_id', id).order('created_at', { ascending: false }).limit(100),
+    lectureFeed((q) => q.eq('teacher_id', id), 100),
   ]);
   if (!t || t.role !== 'teacher') { el.innerHTML = '<div class="notice">الأستاذ غير موجود.</div>'; return; }
   // تسجيل المشاهدة: تختفي الحلقة الحمراء حتى ينشر الأستاذ شيئاً جديداً

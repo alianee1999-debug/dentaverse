@@ -38,13 +38,23 @@ export function ago(d) {
   return new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en' : 'ar-IQ', { dateStyle: 'medium' }).format(new Date(d));
 }
 
+// منشورات المحاضرات مرتبة بآخر نشاط (نشر أو ملخص جديد). تعمل حتى قبل تشغيل migration_v7.
+const FEED_COLS = 'id,title,description,subject,stage,kind,file_type,video_url,created_at,profiles(full_name,avatar_url)';
+export async function lectureFeed(apply, limit = 25) {
+  let r = await apply(sb.from('lectures').select(`${FEED_COLS},summary_at,activity_at`)).order('activity_at', { ascending: false }).limit(limit);
+  if (r.error && /activity_at|summary_at/.test(r.error.message)) r = await apply(sb.from('lectures').select(FEED_COLS)).order('created_at', { ascending: false }).limit(limit);
+  return r;
+}
+// "ملخص جديد": أُضيف الملخص بعد النشر بأكثر من 10 دقائق، وخلال آخر 14 يوماً
+export const newSummary = (l) => l.summary_at && new Date(l.summary_at) - new Date(l.created_at) > 6e5 && Date.now() - new Date(l.summary_at) < 14 * 864e5;
+
 export function postCard(l) {
   const k = KINDS[l.kind] || KINDS.lecture;
   const t = l.profiles || {};
   return `<a class="post card kind-${l.kind || 'lecture'}" href="#/lecture/${l.id}">
     <div class="post-head">${avatarHtml({ full_name: t.full_name, avatar_url: t.avatar_url }, 40)}
-      <div style="min-width:0;flex:1"><b class="ellip">${esc(t.full_name || '')}</b><div class="small dim">${ago(l.created_at)}</div></div>
-      <span class="badge ${k.cls}">${k.ic} ${k.ar}</span></div>
+      <div style="min-width:0;flex:1"><b class="ellip">${esc(t.full_name || '')}</b><div class="small dim">${newSummary(l) ? `أُضيف الملخص ${ago(l.summary_at)}` : ago(l.created_at)}</div></div>
+      ${newSummary(l) ? '<span class="badge ok new-sum">📝 ملخص جديد</span>' : `<span class="badge ${k.cls}">${k.ic} ${k.ar}</span>`}</div>
     <h3 style="margin:10px 0 4px">${esc(l.title)}</h3>
     ${l.description ? `<p class="small muted clamp2" style="margin:0">${esc(l.description)}</p>` : ''}
     <div class="row small dim" style="margin-top:8px;gap:12px">${l.subject && l.subject !== 'عام' ? `<span>${esc(l.subject)}</span>` : ''}${l.stage ? `<span>المرحلة ${l.stage}</span>` : ''}${l.file_type ? `<span>📎 ${esc(l.file_type.toUpperCase())}</span>` : ''}${l.video_url ? '<span>🎬 فيديو</span>' : ''}</div>
@@ -158,11 +168,10 @@ export async function render(el) {
   async function loadFeed() {
     const box = el.querySelector('#feed');
     if (!uni) { box.innerHTML = ''; return; }
-    let q = sb.from('lectures').select('id,title,description,subject,stage,kind,file_type,video_url,created_at,profiles(full_name,avatar_url)').eq('university_id', uni).order('created_at', { ascending: false }).limit(25);
-    if (kind) q = q.eq('kind', kind);
     const ck = 'fd_' + uni + kind, cached = cacheGet(ck);
     if (cached?.length && box.querySelector('.post-sk')) box.innerHTML = cached.map(postCard).join('');
-    const { data, error } = await q;
+    // منشورات جامعتي + التعميمات العامة من الأدمن (بلا جامعة)
+    const { data, error } = await lectureFeed((q) => { q = q.or(`university_id.eq.${uni},university_id.is.null`); return kind ? q.eq('kind', kind) : q; });
     if (!el.isConnected) return;
     if (!error) cacheSet(ck, data || []);
     box.innerHTML = error ? `<div class="notice small">${esc(error.message)}</div>`
