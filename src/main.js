@@ -30,12 +30,14 @@ const routes = {
   qbank:       { load: () => import('./pages/qbank.js') },
   sci:         { load: () => import('./pages/sciences.js') },
   decks:       { load: () => import('./pages/decks.js') },
+  live:        { load: () => import('./pages/live.js'), auth: true },
 };
 
 const NAV = [
   { sec: 'الرئيسية' },
   { r: 'dashboard', ic: 'home', t: 'لوحتي', auth: true },
   { r: 'lectures', ic: 'book', t: 'المحاضرات', auth: true },
+  { r: 'live', ic: 'live', t: 'الامتحان المباشر', tag: 'LIVE', auth: true },
   { sec: 'المختبر الافتراضي' },
   { r: 'anatomy', ic: 'tooth', t: 'التشريح ثلاثي الأبعاد', tag: '3D' },
   { r: 'realistic', ic: 'cube', t: 'المجسّمات الواقعية', tag: 'جديد' },
@@ -128,7 +130,7 @@ function shell(active) {
     <div class="side-scrim" id="scrim"></div>
     <nav class="bottom-nav">
       ${TABS.map((t) => { const x = t.auth && !isLogged() ? { ...t, ...t.alt, ic: t.alt.ic || t.ic } : t; return `<a href="#/${x.r}" class="${active === x.r ? 'on' : ''}">${icon(x.ic, 22)}<span>${x.t}</span></a>`; }).join('')}
-      <button id="menuBtn" class="${['patient', 'tutor', 'flashcards', 'perio', 'qbank', 'sci', 'decks', 'teacher', 'admin', 'realistic'].includes(active) && isLogged() ? 'on' : ''}">${icon('menu', 22)}<span>المزيد</span></button>
+      <button id="menuBtn" class="${['patient', 'tutor', 'flashcards', 'perio', 'qbank', 'sci', 'decks', 'live', 'teacher', 'admin', 'realistic'].includes(active) && isLogged() ? 'on' : ''}">${icon('menu', 22)}<span>المزيد</span></button>
     </nav>
   </div>`;
 }
