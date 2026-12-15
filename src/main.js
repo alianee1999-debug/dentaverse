@@ -5,6 +5,7 @@ import { CONFIG } from './config.js';
 import { icon } from './icons.js';
 import { applyPrefs, startTranslator, openSettings, translateNow, isEn } from './prefs.js';
 import { loadEnContent } from './i18n/content.js';
+import { install, installBtn } from './install.js';
 
 // تحميل الصفحات عند الطلب (Code splitting طبيعي عبر ES modules)
 const routes = {
@@ -106,6 +107,7 @@ function shell(active) {
       <a class="brand" href="#/"><img class="logo-img" src="/icon-192.png" alt=""/><span>${CONFIG.APP_NAME}<small>${esc(CONFIG.COLLEGE_NAME)}</small></span></a>
       <nav class="nav">${navHtml}</nav>
       <div class="side-foot">
+        ${installBtn('btn primary sm side-inst')}
         ${isLogged() && p ? `
           <div class="me"><div class="avatar">${esc((p.full_name || '?').trim()[0] || '?')}</div>
             <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.full_name)}</div>
@@ -118,7 +120,7 @@ function shell(active) {
     <div style="min-width:0">
       <header class="topbar">
         <a class="tb-brand" href="#/"><img src="/icon-192.png" alt=""/><b>${CONFIG.APP_NAME}</b></a>
-        <button class="icon-btn tb-set" data-settings title="المظهر واللغة">${icon('palette', 18)}</button>
+        <div class="tb-acts">${installBtn('icon-btn tb-inst', false)}<button class="icon-btn tb-set" data-settings title="المظهر واللغة">${icon('palette', 18)}</button></div>
         ${isLogged() && p ? `<a class="tb-me" href="#/dashboard"><span class="lv">Lv ${lv.lvl}</span><span class="avatar sm">${esc((p.full_name || '?').trim()[0] || '?')}</span></a>` : `<a class="btn primary sm" href="#/login">دخول</a>`}
       </header>
       <main class="main" id="page"></main>
@@ -184,6 +186,7 @@ async function render() {
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-settings]')) { e.preventDefault(); openSettings(); return; }
+  if (e.target.closest('[data-install]')) { e.preventDefault(); install(); return; }
   const p = e.target.closest('.viewer .info-pop');
   if (p && !e.target.closest('a,button')) p.classList.toggle('collapsed');
 });

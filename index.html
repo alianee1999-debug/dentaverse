@@ -61,8 +61,9 @@
       if (document.querySelector('#app .boot') && buf.length) { debug = true; buf.forEach(show); }
     }, 8000);
     // تثبيت التطبيق على الهاتف والكمبيوتر (PWA)
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('is-app');
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__dvInstall = e; document.documentElement.classList.add('can-install'); });
-    window.addEventListener('appinstalled', function () { window.__dvInstall = null; document.documentElement.classList.remove('can-install'); });
+    window.addEventListener('appinstalled', function () { window.__dvInstall = null; document.documentElement.classList.remove('can-install'); document.documentElement.classList.add('is-app'); });
     if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   })();
   </script>

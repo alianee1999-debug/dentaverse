@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { DISEASES } from '../data/diseases.js';
 import { icon } from '../icons.js';
 import { go } from '../ui.js';
+import { install, isStandalone } from '../install.js';
 
 const FEATURES = [
   ['tooth', 'تشريح ثلاثي الأبعاد طبقة بطبقة', 'كل سن من الـ 32 بطبقاتها الحقيقية: مينا، عاج، لب، ملاط، رباط، لثة وعظم — مع مِشرط افتراضي لمقاطع عرضية حية.', 'anatomy'],
@@ -60,23 +61,9 @@ export async function render(el) {
     <footer class="footer">© ${new Date().getFullYear()} ${CONFIG.APP_NAME} · ${CONFIG.COLLEGE_NAME} · للأغراض التعليمية</footer>
   </div>`;
 
-  // زر التثبيت: أندرويد/كروم/إيدج يدعمون التثبيت المباشر، وآيفون عبر زر المشاركة
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  // زر التثبيت (مشترك مع بقية التطبيق: src/install.js)
   const ib = el.querySelector('#installBtn');
-  if (standalone) ib.remove();
-  else ib.onclick = async () => {
-    if (window.__dvInstall) { window.__dvInstall.prompt(); await window.__dvInstall.userChoice; window.__dvInstall = null; return; }
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    alertBox(ios
-      ? 'على آيفون: افتح الموقع في Safari ← اضغط زر المشاركة ⬆️ ← "إضافة إلى الشاشة الرئيسية".'
-      : 'من قائمة المتصفح (⋮) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية". على الكمبيوتر: أيقونة التثبيت ⊕ في شريط العنوان.');
-  };
-  function alertBox(msg) {
-    const d = document.createElement('div'); d.className = 'modal-bg';
-    d.innerHTML = `<div class="card modal pad-lg" style="text-align:center"><div style="color:var(--accent)">${icon('download', 40)}</div><p>${msg}</p><button class="btn primary">حسناً</button></div>`;
-    d.onclick = (e) => { if (e.target === d || e.target.tagName === 'BUTTON') d.remove(); };
-    document.body.appendChild(d);
-  }
+  if (isStandalone()) ib.remove(); else ib.onclick = install;
 
   // الفك ثلاثي الأبعاد: يبدأ تلقائياً بعد ظهور الصفحة (ملف خفيف ~1.8 ميغابايت)
   // ويتوقف رسمه عندما يخرج من الشاشة. في وضع توفير البيانات يبدأ بضغطة زر فقط.

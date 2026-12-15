@@ -1,6 +1,6 @@
 // English dictionary — additions (new screens, tooth data, 3D models, categories, universities)
 export const EXTRA = {
-  'المواد الأساسية': 'Basic Sciences', '👏 جيد': '👏 Good', '🏆 ممتاز!': '🏆 Excellent!',
+  'المواد الأساسية': 'Basic Sciences', 'لديك بطاقات للمراجعة اليوم': 'You have cards to review today', 'راجع ←': 'Review →', '👏 جيد': '👏 Good', '🏆 ممتاز!': '🏆 Excellent!',
   'بطاقات المراجعة الجاهزة': 'Ready-made review cards', 'بطاقات جاهزة': 'Ready cards', 'بطاقات': 'Cards', '🗂️ بطاقات': '🗂️ Cards',
   '🗂️ بطاقات جاهزة لكل مرض': '🗂️ Ready cards for every disease', 'البطاقات الذكية': 'Smart flashcards',
   'بطاقات لكل مرض في الأطلس: التعريف، الأسباب، العلامات، التشخيص، العلاج، وأهم الأسئلة. اقلب البطاقة وقيّم نفسك.': 'Cards for every atlas disease: definition, causes, signs, diagnosis, treatment and key questions. Flip each card and rate yourself.',
@@ -202,6 +202,7 @@ export const EXTRA = {
 };
 
 export const EXTRA_PATTERNS = (EN) => [
+  [/^(\d+) بطاقة مستحقة$/, (_, n) => `${n} cards due`],
   [/^(\d+) مرضاً$/, (_, n) => `${n} diseases`],
   [/^(\d+) بطاقة تحتاج مراجعة$/, (_, n) => `${n} cards need review`],
   [/^الملف ([\d.]+ [KM]B) أكبر من (\d+) ميغابايت\..*$/, (_, a, b) => `The file is ${a}, larger than ${b} MB. Compress it (e.g. save the PowerPoint as PDF), or upload the video to YouTube and paste its link.`],

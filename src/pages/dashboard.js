@@ -1,5 +1,5 @@
 import { sb } from '../supabase.js';
-import { state, level, isTeacher, isAdmin, loadProfile } from '../state.js';
+import { state, level, isAdmin, loadProfile } from '../state.js';
 import { esc, seededPick, loading, toast } from '../ui.js';
 import { DISEASES } from '../data/diseases.js';
 import { icon } from '../icons.js';
@@ -80,7 +80,6 @@ export async function render(el) {
       <h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${esc((p.full_name || '').split(' ')[0])} 👋</h1>
       <div class="row" style="gap:8px;margin-top:10px">
         ${isAdmin() ? `<select id="uniPick" class="hello-select"><option value="">— اختر جامعة للعرض —</option>${(unis || []).map((u) => `<option value="${u.id}" ${u.id === uni ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : ''}
-        ${isTeacher() ? `<a class="btn primary sm" href="#/teacher">${icon('cap', 16)} لوحة الأستاذ</a>` : ''}
       </div>
     </div>
     <div class="lvl" title="${lv.next - p.xp} XP للمستوى التالي">
@@ -109,16 +108,7 @@ export async function render(el) {
       <div id="feed" class="stack">${skelPosts()}</div>
     </div>
     <div class="stack">
-      <div class="tools">
-        <a href="#/anatomy" class="tool t1">${icon('tooth', 22)}<span>التشريح</span></a>
-        <a href="#/atlas" class="tool t2">${icon('layers', 22)}<span>الأطلس</span></a>
-        <a href="#/patient" class="tool t3">${icon('steth', 22)}<span>المريض الافتراضي</span></a>
-        <a href="#/tutor" class="tool t4">${icon('sparkles', 22)}<span>المعلّم الذكي</span></a>
-        <a href="#/flashcards" class="tool t5">${icon('cards', 22)}<span>البطاقات <b id="due"></b></span></a>
-        <a href="#/qbank" class="tool t6">${icon('quiz', 22)}<span>بنك الأسئلة</span></a>
-        <a href="#/sci" class="tool t2">${icon('cap', 22)}<span>المواد الأساسية</span></a>
-        <a href="#/decks" class="tool t4">${icon('cards', 22)}<span>بطاقات جاهزة</span></a>
-      </div>
+      <a class="card due-card" id="dueCard" href="#/flashcards" style="display:none">${icon('cards', 22)}<span><b>لديك بطاقات للمراجعة اليوم</b><small id="due"></small></span><span class="badge acc">راجع ←</span></a>
       <div class="card" id="annCard" style="display:none"><h3>📢 إعلانات الكلية</h3><div id="ann"></div></div>
       <a class="card" href="#/disease/${dod.id}" style="display:block;color:inherit">
         <div class="small muted">🧬 مرض اليوم</div>
@@ -190,7 +180,7 @@ export async function render(el) {
       el.querySelector('#ann').innerHTML = ann.data.map((a) => `<div class="lb-row"><span style="flex:1">${esc(a.body)}<br/><span class="small dim">${esc(a.profiles?.full_name || '')} · ${ago(a.created_at)}</span></span></div>`).join('');
     }
     if (!el.isConnected) return;
-    if (due.count) el.querySelector('#due').textContent = `(${due.count})`;
+    if (due.count) { el.querySelector('#dueCard').style.display = ''; el.querySelector('#due').textContent = `${due.count} بطاقة مستحقة`; }
     el.querySelector('#lb').innerHTML = lb.data?.length ? lb.data.map((u, i) => `<div class="lb-row" ${u.id === p.id ? 'style="background:rgba(var(--acc-rgb),.08);border-radius:10px;padding-inline:6px"' : ''}>
       <span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span><span style="flex:1">${esc(u.full_name)}<br/><span class="small dim">Lv ${level(u.xp).lvl}</span></span><b class="mono">${u.xp}</b></div>`).join('') : '<p class="small muted">لا يوجد طلاب بعد.</p>';
   }
